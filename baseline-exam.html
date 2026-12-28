@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abderrahim — Full-Stack & AI Baseline Placement Exam</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --panel: #182028;
+    --panel-2: #1f2a35;
+    --border: #2c3b4a;
+    --text: #e6edf3;
+    --muted: #93a4b7;
+    --accent: #e0a932;
+    --accent-2: #4f9d69;
+    --danger: #d9534f;
+    --code-bg: #0b1015;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.55;
+  }
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(15, 20, 25, 0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex; flex-wrap: wrap; gap: 16px;
+    align-items: center; justify-content: space-between;
+  }
+  .brand h1 { margin: 0; font-size: 18px; color: var(--accent); letter-spacing: 0.3px; }
+  .brand p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+  .hud { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .pill {
+    background: var(--panel); border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: 8px; font-size: 13px; color: var(--text);
+  }
+  .pill strong { color: var(--accent); }
+  button {
+    cursor: pointer; border: 1px solid var(--border); background: var(--panel-2);
+    color: var(--text); padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
+  }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: #111; border-color: var(--accent); }
+  button.primary:hover { filter: brightness(1.08); }
+  button.success { background: var(--accent-2); color: #fff; border-color: var(--accent-2); }
+  .layout {
+    max-width: 1120px; margin: 0 auto; padding: 24px;
+    display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 24px;
+  }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+  aside {
+    position: sticky; top: 82px; align-self: start;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px;
+  }
+  aside h2 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); }
+  .nav-item {
+    display: flex; justify-content: space-between; align-items: center;
+    width: 100%; text-align: left; margin-bottom: 6px; padding: 9px 10px;
+    background: transparent; border: 1px solid transparent; border-radius: 8px;
+    color: var(--text); font-size: 13px; font-weight: 500;
+  }
+  .nav-item:hover { background: var(--panel-2); }
+  .nav-item.active { background: var(--panel-2); border-color: var(--accent); color: var(--accent); }
+  .nav-count { font-size: 12px; color: var(--muted); }
+  .rules {
+    background: var(--panel); border: 1px solid var(--border); border-left: 4px solid var(--accent);
+    border-radius: 10px; padding: 16px 20px; margin-bottom: 20px;
+  }
+  .rules h3 { margin: 0 0 8px; font-size: 15px; color: var(--accent); }
+  .rules ul { margin: 0; padding-left: 20px; font-size: 14px; color: var(--muted); }
+  .rules li { margin: 4px 0; }
+  .section-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px;
+  }
+  .section-head h2 { margin: 0; font-size: 22px; }
+  .section-head span { font-size: 13px; color: var(--muted); }
+  .q-card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px 20px; margin-bottom: 18px;
+  }
+  .q-meta {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    margin-bottom: 10px; font-size: 12px; color: var(--muted);
+  }
+  .tag {
+    background: var(--panel-2); border: 1px solid var(--border);
+    padding: 2px 8px; border-radius: 999px; color: var(--accent); font-weight: 600;
+  }
+  .q-prompt { font-size: 15px; margin: 0 0 12px; white-space: pre-line; }
+  pre.code {
+    background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; font-size: 13px; color: #c9d8e8; margin: 0 0 12px;
+    font-family: Consolas, "Cascadia Code", monospace;
+  }
+  textarea {
+    width: 100%; min-height: 115px; resize: vertical;
+    background: var(--code-bg); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px; font-size: 14px; font-family: inherit; line-height: 1.5;
+  }
+  textarea.code-input { font-family: Consolas, "Cascadia Code", monospace; font-size: 13px; }
+  textarea:focus { outline: none; border-color: var(--accent); }
+  .conf-row {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px;
+  }
+  .conf-label { font-size: 12px; color: var(--muted); margin-right: 4px; }
+  .conf-btn {
+    padding: 5px 10px; font-size: 12px; border-radius: 6px;
+    background: var(--bg); border: 1px solid var(--border); color: var(--muted);
+  }
+  .conf-btn.sel-high { background: #1d3b2a; border-color: var(--accent-2); color: #b7f2cc; }
+  .conf-btn.sel-med { background: #3b3218; border-color: var(--accent); color: #ffe399; }
+  .conf-btn.sel-low { background: #3b2418; border-color: #d9822b; color: #ffd1a6; }
+  .conf-btn.sel-pass { background: #3a1d20; border-color: var(--danger); color: #ffb8b5; }
+  .footer-nav {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border);
+  }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; z-index: 50;
+    background: var(--accent-2); color: #fff; padding: 10px 16px;
+    border-radius: 8px; font-size: 14px; font-weight: 600; display: none;
+  }
+  .progress-bar {
+    height: 6px; background: var(--panel-2); border-radius: 999px; overflow: hidden; margin-bottom: 14px;
+  }
+  .progress-bar i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .3s; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>Full-Stack &amp; AI Baseline Placement Exam</h1>
+    <p>Abderrahim (keitasu) &middot; Closed-book diagnostic &middot; 7 Domains &middot; 28 Questions</p>
+  </div>
+  <div class="hud">
+    <div class="pill">Answered: <strong id="statAnswered">0 / 28</strong></div>
+    <div class="pill">Timer: <strong id="timer">00:00</strong></div>
+    <button id="toggleTimerBtn">Start Timer</button>
+    <button class="primary" id="exportBtn">Export Answers (.json)</button>
+    <button class="success" id="copyBtn">Copy for Coach</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside>
+    <h2>Exam Domains</h2>
+    <div class="progress-bar"><i id="progFill"></i></div>
+    <div id="navList"></div>
+    <hr style="border:0;border-top:1px solid var(--border);margin:14px 0">
+    <button id="resetBtn" style="width:100%;color:#ff9e9b;border-color:#532629">Reset All Answers</button>
+  </aside>
+
+  <main>
+    <div class="rules">
+      <h3>Closed-Book Rules (Read Before Starting)</h3>
+      <ul>
+        <li><strong>No AI, no Google, no opening OptiCare or notes.</strong> A wrong answer or honest <em>Pass</em> gives your coach exact data; looking things up hides real gaps.</li>
+        <li><strong>Mark your honest confidence</strong> on every question (High / Medium / Low / Pass). Your coach grades both accuracy and calibration.</li>
+        <li><strong>Target time: 60–90 minutes.</strong> Progress auto-saves in your browser.</li>
+        <li><strong>When finished:</strong> Click <strong>Export Answers (.json)</strong> (save it inside <code>E:\personal-workspace\candidatures\jeu-progression\</code>) or click <strong>Copy for Coach</strong> and tell Antigravity: <em>"Grade my baseline exam."</em></li>
+      </ul>
+    </div>
+    <div id="sectionContainer"></div>
+    <div class="footer-nav">
+      <button id="prevSecBtn">&larr; Previous Domain</button>
+      <span id="secIndicator" style="font-size:13px;color:var(--muted)"></span>
+      <button class="primary" id="nextSecBtn">Next Domain &rarr;</button>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SECTIONS = [
+  {
+    id: "java",
+    title: "1. Java & OOP Fundamentals",
+    domain: "Spring Boot",
+    subtitle: "Core language mechanics, collections, memory, and exceptions",
+    questions: [
+      {
+        id: "J1",
+        type: "Concept + Reasoning",
+        prompt: "In Java, what is the difference between `==` and `.equals()` on objects like `String` or `Patient`? And why does Java require you to override `hashCode()` whenever you override `equals()`?",
+        placeholder: "Explain == vs .equals() and what breaks in HashMap/HashSet if hashCode() isn't overridden..."
+      },
+      {
+        id: "J2",
+        type: "Design",
+        prompt: "When should you use an `interface` vs an `abstract class` in Java 21? Also explain what the `final` keyword does on: (1) a field, (2) a method, and (3) a class.",
+        placeholder: "1) Interface vs Abstract class...\n2) final on field / method / class..."
+      },
+      {
+        id: "J3",
+        type: "Write Code",
+        codeInput: true,
+        prompt: "Write a Java method `Map<String, Integer> countNames(List<String> names)` that ignores null/blank strings, trims & lowercases each name, and returns how many times each name appears.",
+        placeholder: "public Map<String, Integer> countNames(List<String> names) {\n  // your code from memory\n}"
+      },
+      {
+        id: "J4",
+        type: "Exceptions & Optional",
+        prompt: "What is the difference between a checked exception (e.g., `IOException`) and an unchecked exception (e.g., `RuntimeException`)? And why is `patientRepo.findById(id).get()` dangerous compared to `.orElseThrow(...)`?",
+        placeholder: "Explain checked vs unchecked, and Optional.get() vs orElseThrow()..."
+      }
+    ]
+  },
+  {
+    id: "spring",
+    title: "2. Spring Boot & REST Architecture",
+    domain: "Spring Boot",
+    subtitle: "DI, layers, validation, transactions, and real OptiCare bug diagnosis",
+    questions: [
+      {
+        id: "S1",
+        type: "OptiCare Real Bug Hunt",
+        prompt: "Look at this pattern from your own `PatientService`:\n1) What happens when `POST /api/patients` calls `savePatient(patient)`?\n2) What happens when `updatePatient(...)` calls `this.savePatient(patient)` internally?",
+        code: `@Transactional(readOnly = true)\n@Service\npublic class PatientService {\n    public Patient savePatient(Patient p) {\n        return patientRepository.save(p);\n    }\n\n    @AppTx // @Transactional(readOnly = false)\n    public Patient updatePatient(Long id, PatientUpdateDTO dto) {\n        Patient p = this.patientById(id);\n        p.setFullName(dto.getFullName());\n        return this.savePatient(p);\n    }\n}`,
+        placeholder: "1) What happens on POST /api/patients?\n2) What happens with AOP proxy / dirty checking in updatePatient()?"
+      },
+      {
+        id: "S2",
+        type: "Architecture Trace",
+        prompt: "Trace a `POST /api/patients` request from HTTP JSON to PostgreSQL and back, naming every Spring layer involved. Why should the controller accept a `PatientCreationDTO` with `@Valid` instead of the `Patient` `@Entity` directly?",
+        placeholder: "Trace the flow + give 2 concrete reasons why DTOs + @Valid matter..."
+      },
+      {
+        id: "S3",
+        type: "REST & HTTP Status Codes",
+        prompt: "For OptiCare's upcoming `POST /api/appointments`, which exact HTTP status code should the API return for each case?\n(a) Appointment created successfully\n(b) Start time is in the past / invalid body\n(c) `patientId` does not exist in DB\n(d) Practitioner already has an appointment at that exact time\n(e) Request has no JWT token\n(f) Logged-in ORTHOPTIST tries to hit an ADMIN-only endpoint",
+        placeholder: "(a) ...\n(b) ...\n(c) ...\n(d) ...\n(e) ...\n(f) ..."
+      },
+      {
+        id: "S4",
+        type: "Spring Beans & DI",
+        prompt: "Why is constructor injection (`private final PatientRepository repo;`) preferred over `@Autowired` field injection? Also: what is the default bean scope of a `@Service`, and why is putting mutable per-request user data in a `@Service` field a serious bug?",
+        placeholder: "Explain constructor injection benefits + default singleton scope concurrency risk..."
+      }
+    ]
+  },
+  {
+    id: "angular",
+    title: "3. Angular, TypeScript & Frontend",
+    domain: "Angular",
+    subtitle: "Reactive forms, Observables, routing, state sync, and real OptiCare bugs",
+    questions: [
+      {
+        id: "A1",
+        type: "OptiCare Real Bug Hunt",
+        prompt: "Look at this pattern from your own `PatientForm.onSubmit()`. What actually happens in the backend and UI when you submit an EDIT on `/patients/5/edit`, and how do you fix it?",
+        code: `onSubmit() {\n  const body = this.patientForm.getRawValue();\n  if (this.patientForm.invalid) {\n    this.patientForm.markAllAsTouched();\n    return;\n  }\n  if (this.patientId !== null) {\n    this.patientService.updatePatient(this.patientId, body).subscribe({ ... });\n  }\n  this.patientService.createPatient(this.patientForm.getRawValue()).subscribe({ ... });\n}`,
+        placeholder: "Explain exactly what fires and how to fix it..."
+      },
+      {
+        id: "A2",
+        type: "OptiCare State Sync",
+        prompt: "In your `PatientComponent.onDelete(id)`, you subscribe to `this.patientService.deleteById(id)` and run `console.log(response)` in `next`. The API returns `204 No Content`. What does the user see in the table right after clicking Delete, and write the exact line(s) to update `this.patients` cleanly without refreshing the page?",
+        placeholder: "What the user sees + exact TypeScript fix..."
+      },
+      {
+        id: "A3",
+        type: "RxJS & Observables",
+        prompt: "1) Why does calling `this.http.get(...)` NOT send an HTTP request until someone subscribes?\n2) What is the main advantage of the `async` pipe over manual `.subscribe()` in a component?\n3) For a live patient search box (`GET /api/patients?q=`), why is `switchMap` safer than subscribing inside every keystroke?",
+        placeholder: "1) Cold observable...\n2) async pipe...\n3) switchMap..."
+      },
+      {
+        id: "A4",
+        type: "Routing, Forms & Types",
+        prompt: "1) On `/patients/:id/edit`, what is the difference between `activatedRoute.snapshot.paramMap.get('id')` and `activatedRoute.paramMap.subscribe(...)`?\n2) What is the difference between `form.patchValue(...)` and `form.setValue(...)`?\n3) Why should JSON IDs in Angular models be typed as `number` (or `string`) rather than `BigInt`?",
+        placeholder: "1) snapshot vs observable...\n2) patchValue vs setValue...\n3) BigInt issue with JSON..."
+      }
+    ]
+  },
+  {
+    id: "sql",
+    title: "4. PostgreSQL, SQL & JPA",
+    domain: "JPA / SQL",
+    subtitle: "Queries from memory, foreign keys, N+1 performance, and ACID",
+    questions: [
+      {
+        id: "D1",
+        type: "Write SQL",
+        codeInput: true,
+        prompt: "Given tables:\n  patients(id, full_name)\n  appointments(id, patient_id, start_at, status)\nWrite a PostgreSQL query that returns every patient's `full_name` and their total count of `PLANNED` appointments — INCLUDING patients who have 0 planned appointments.",
+        placeholder: "SELECT ...\nFROM patients p\n..."
+      },
+      {
+        id: "D2",
+        type: "JPA Relations",
+        prompt: "In OptiCare Week 4, an `Appointment` has `@ManyToOne` to `Patient` and `@ManyToOne` to `Practitioner`.\n1) Which SQL table holds the foreign key columns (`patient_id`, `practitioner_id`)?\n2) What happens in PostgreSQL if you try to `DELETE FROM patients WHERE id = 5` while appointments still reference patient 5?",
+        placeholder: "1) Which table holds the FKs...\n2) What happens on delete and how do real apps handle it..."
+      },
+      {
+        id: "D3",
+        type: "JPA Performance (N+1)",
+        prompt: "What is the Hibernate / JPA **N+1 query problem**? Give a concrete example using `Patient` and `Appointment`, and name at least one way to fix it.",
+        placeholder: "Explain N+1 with a concrete query count example + how to fix it..."
+      },
+      {
+        id: "D4",
+        type: "Indexes & Transactions",
+        prompt: "1) How does a database index speed up `WHERE phone = '...'` queries, and what is the tradeoff (what gets slower)?\n2) Give a concrete real-world example of why **ACID transactions** matter when writing to two tables.",
+        placeholder: "1) Index speedup vs tradeoff...\n2) Concrete transaction/rollback example..."
+      }
+    ]
+  },
+  {
+    id: "security",
+    title: "5. Security, Auth & Web",
+    domain: "Security",
+    subtitle: "JWT, password hashing, interceptors, CORS, and web vulnerabilities",
+    questions: [
+      {
+        id: "SEC1",
+        type: "Password Storage",
+        prompt: "Why must user passwords be **hashed with a salt** (e.g., BCrypt/Argon2) instead of encrypted with AES or hashed with plain SHA-256? How does login verification work if you can't un-hash the password?",
+        placeholder: "Explain hashing vs encryption, salting, and how BCrypt matches on login..."
+      },
+      {
+        id: "SEC2",
+        type: "JWT Internals",
+        prompt: "What are the 3 parts of a JWT (`aaa.bbb.ccc`)? Can someone who intercepts a JWT read the payload (like `userId` and `role`) without the server's secret key? Then what stops them from changing `role: ORTHOPTIST` to `role: ADMIN`?",
+        placeholder: "1) 3 parts...\n2) Can payload be read?...\n3) Why tampering fails..."
+      },
+      {
+        id: "SEC3",
+        type: "Angular + Spring Auth Flow",
+        prompt: "Explain the roles of an Angular `HttpInterceptor` vs a `RouteGuard` (`CanActivate`). If a user bypasses the Angular RouteGuard in DevTools, is the data still safe? Why or why not?",
+        placeholder: "Interceptor role + Guard role + where real security lives..."
+      },
+      {
+        id: "SEC4",
+        type: "CORS & SQL Injection",
+        prompt: "1) Why did OptiCare need `CorsConfig` between `localhost:4200` and `localhost:8080`, and does CORS stop someone using Postman or `curl`?\n2) Explain **SQL Injection** with a tiny example and why parameterized queries / Spring Data JPA prevent it.",
+        placeholder: "1) CORS (browser vs server)...\n2) SQL Injection example & defense..."
+      }
+    ]
+  },
+  {
+    id: "python_ai",
+    title: "6. Python, AI / RAG & CV Defense",
+    domain: "Career / Pitch",
+    subtitle: "Defending your Interact Agency AI/RAG experience honestly and technically",
+    questions: [
+      {
+        id: "AI1",
+        type: "System Walkthrough",
+        prompt: "Walk through your Interact Agency CV-matching pipeline step by step (PDF -> Tesseract OCR -> Embeddings -> PostgreSQL `pgvector` -> matched candidates). What are 2 real-world failure modes in that pipeline?",
+        placeholder: "Step-by-step flow + 2 real failure modes (OCR noise, chunking, etc.)..."
+      },
+      {
+        id: "AI2",
+        type: "Embeddings & Search",
+        prompt: "In plain English: what is a **vector embedding**, what does **cosine similarity** measure, and give 1 case where traditional SQL filtering beats semantic vector search.",
+        placeholder: "Embedding + cosine similarity + SQL vs vector search tradeoff..."
+      },
+      {
+        id: "AI3",
+        type: "Python Core",
+        prompt: "1) Compare Python's `list`, `tuple`, `set`, and `dict` (mutability + lookup speed for `x in container`).\n2) In a Flask API, what happens to other incoming users if an endpoint runs a slow 10-second OCR or LLM call synchronously inside the request handler?",
+        placeholder: "1) list / tuple / set / dict...\n2) Blocking request impact & how to handle it..."
+      },
+      {
+        id: "AI4",
+        type: "Interview Defense",
+        prompt: "An interviewer asks: \"Many juniors today vibe-code with AI and can't debug when things break. How do you actually work with AI, and how do I know you can own production code?\" Write the exact 3–4 sentence answer you would say.",
+        placeholder: "Your honest, confident, concrete answer..."
+      }
+    ]
+  },
+  {
+    id: "git_ops",
+    title: "7. Git, Testing, Docker & Debugging",
+    domain: "Testing / DevOps",
+    subtitle: "Professional workflows, unit tests, containers, and troubleshooting",
+    questions: [
+      {
+        id: "G1",
+        type: "Git & PR Workflow",
+        prompt: "1) What is the difference between `git fetch` and `git pull`?\n2) When contributing to a friend's GitHub repo (`upstream`), why do you create a feature branch off `main` and push to `origin` instead of committing everything straight onto `main`?",
+        placeholder: "1) fetch vs pull...\n2) Why feature branches + fork..."
+      },
+      {
+        id: "G2",
+        type: "JUnit & Mockito",
+        prompt: "Why do we mock `PatientRepository` with Mockito when writing unit tests for `PatientService` instead of connecting to PostgreSQL? Name 2 specific test cases you would write for `PatientService.updatePatient(id, dto)`.",
+        placeholder: "Why mock the repository + 2 concrete test cases (happy path + edge case)..."
+      },
+      {
+        id: "G3",
+        type: "Docker & CI",
+        prompt: "1) What is the difference between a **Docker image** and a **Docker container**?\n2) Why is `docker-compose.yml` useful for a multi-service app like OptiCare (PostgreSQL + Spring Boot + Angular)?",
+        placeholder: "1) Image vs container...\n2) Why docker-compose..."
+      },
+      {
+        id: "G4",
+        type: "Debugging Checklist",
+        prompt: "In OptiCare, you click Save on the edit form (`PUT /api/patients/5`) and the browser receives `500 Internal Server Error`. List your exact debugging steps in order (from browser DevTools to Spring logs to PostgreSQL).",
+        placeholder: "Step 1...\nStep 2...\nStep 3...\nStep 4..."
+      }
+    ]
+  }
+];
+
+const STORAGE_KEY = "abderrahim_baseline_exam_v1";
+let state = { answers: {}, confidence: {}, elapsedSeconds: 0, currentSection: 0, startedAt: null };
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+  if (saved && typeof saved === "object") state = { ...state, ...saved };
+} catch {}
+
+let timerInterval = null;
+const totalQuestions = SECTIONS.reduce((s, sec) => s + sec.questions.length, 0);
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.style.display = "none"; }, 2600);
+}
+
+function formatTime(sec) {
+  const m = String(Math.floor(sec / 60)).padStart(2, "0");
+  const s = String(sec % 60).padStart(2, "0");
+  return `${m}:${s}`;
+}
+
+function updateStats() {
+  let answered = 0;
+  for (const sec of SECTIONS) {
+    for (const q of sec.questions) {
+      const hasText = (state.answers[q.id] || "").trim().length > 0;
+      const isPass = state.confidence[q.id] === "pass";
+      if (hasText || isPass) answered++;
+    }
+  }
+  document.getElementById("statAnswered").textContent = `${answered} / ${totalQuestions}`;
+  document.getElementById("progFill").style.width = `${Math.round((answered / totalQuestions) * 100)}%`;
+  document.getElementById("timer").textContent = formatTime(state.elapsedSeconds);
+  renderNav();
+}
+
+function renderNav() {
+  const nav = document.getElementById("navList");
+  nav.innerHTML = "";
+  SECTIONS.forEach((sec, idx) => {
+    const done = sec.questions.filter(q => (state.answers[q.id] || "").trim().length > 0 || state.confidence[q.id] === "pass").length;
+    const btn = document.createElement("button");
+    btn.className = "nav-item" + (idx === state.currentSection ? " active" : "");
+    btn.innerHTML = `<span>${sec.title}</span><span class="nav-count">${done}/${sec.questions.length}</span>`;
+    btn.onclick = () => { state.currentSection = idx; saveState(); renderSection(); renderNav(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+    nav.appendChild(btn);
+  });
+}
+
+function escHtml(s) {
+  return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+function renderSection() {
+  const sec = SECTIONS[state.currentSection];
+  const container = document.getElementById("sectionContainer");
+  container.innerHTML = `
+    <div class="section-head">
+      <h2>${escHtml(sec.title)}</h2>
+      <span>${escHtml(sec.subtitle)}</span>
+    </div>
+  `;
+
+  sec.questions.forEach(q => {
+    const card = document.createElement("div");
+    card.className = "q-card";
+    const conf = state.confidence[q.id] || "";
+    card.innerHTML = `
+      <div class="q-meta">
+        <span><strong>${q.id}</strong> &middot; ${escHtml(sec.domain)}</span>
+        <span class="tag">${escHtml(q.type)}</span>
+      </div>
+      <p class="q-prompt">${escHtml(q.prompt)}</p>
+      ${q.code ? `<pre class="code">${escHtml(q.code)}</pre>` : ""}
+      <textarea data-qid="${q.id}" class="${q.codeInput ? "code-input" : ""}" placeholder="${escHtml(q.placeholder || "")}">${escHtml(state.answers[q.id] || "")}</textarea>
+      <div class="conf-row">
+        <span class="conf-label">Confidence:</span>
+        <button type="button" class="conf-btn ${conf === "high" ? "sel-high" : ""}" data-conf="high">High (Sure)</button>
+        <button type="button" class="conf-btn ${conf === "med" ? "sel-med" : ""}" data-conf="med">Medium (Think so)</button>
+        <button type="button" class="conf-btn ${conf === "low" ? "sel-low" : ""}" data-conf="low">Low (Guessing)</button>
+        <button type="button" class="conf-btn ${conf === "pass" ? "sel-pass" : ""}" data-conf="pass">Pass (Don't know)</button>
+      </div>
+    `;
+    const ta = card.querySelector("textarea");
+    ta.addEventListener("input", () => {
+      if (!state.startedAt) state.startedAt = new Date().toISOString();
+      state.answers[q.id] = ta.value;
+      saveState();
+      updateStats();
+    });
+    card.querySelectorAll(".conf-btn").forEach(b => {
+      b.addEventListener("click", () => {
+        const val = b.getAttribute("data-conf");
+        state.confidence[q.id] = val;
+        if (val === "pass" && !(state.answers[q.id] || "").trim()) {
+          state.answers[q.id] = "PASS";
+          ta.value = "PASS";
+        }
+        saveState();
+        renderSection();
+        updateStats();
+      });
+    });
+    container.appendChild(card);
+  });
+
+  document.getElementById("prevSecBtn").disabled = state.currentSection === 0;
+  document.getElementById("nextSecBtn").textContent = state.currentSection === SECTIONS.length - 1 ? "Finish & Export" : "Next Domain →";
+  document.getElementById("secIndicator").textContent = `Domain ${state.currentSection + 1} of ${SECTIONS.length}`;
+}
+
+function buildPayload() {
+  return {
+    exam: "Abderrahim Full-Stack & AI Baseline Placement Exam v1",
+    candidate: "Abderrahim (keitasu)",
+    exportedAt: new Date().toISOString(),
+    elapsedSeconds: state.elapsedSeconds,
+    sections: SECTIONS.map(sec => ({
+      id: sec.id,
+      title: sec.title,
+      domain: sec.domain,
+      responses: sec.questions.map(q => ({
+        id: q.id,
+        type: q.type,
+        confidence: state.confidence[q.id] || "unmarked",
+        answer: (state.answers[q.id] || "").trim() || "(blank)"
+      }))
+    }))
+  };
+}
+
+function exportJson() {
+  const payload = buildPayload();
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "baseline-exam-answers.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast("Downloaded baseline-exam-answers.json!");
+}
+
+async function copyForCoach() {
+  const payload = buildPayload();
+  const lines = [
+    `# Baseline Exam Answers — ${payload.candidate} (${formatTime(payload.elapsedSeconds)})`,
+    ""
+  ];
+  for (const sec of payload.sections) {
+    lines.push(`## ${sec.title}`);
+    for (const r of sec.responses) {
+      lines.push(`**${r.id}** [confidence: ${r.confidence}]:\n${r.answer}\n`);
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(lines.join("\n"));
+    showToast("Copied full answers to clipboard — paste or drop JSON in Antigravity!");
+  } catch {
+    exportJson();
+  }
+}
+
+document.getElementById("toggleTimerBtn").onclick = () => {
+  const btn = document.getElementById("toggleTimerBtn");
+  if (timerInterval) {
+    clearInterval(timerInterval); timerInterval = null;
+    btn.textContent = "Resume Timer";
+  } else {
+    if (!state.startedAt) state.startedAt = new Date().toISOString();
+    timerInterval = setInterval(() => {
+      state.elapsedSeconds++;
+      document.getElementById("timer").textContent = formatTime(state.elapsedSeconds);
+      if (state.elapsedSeconds % 10 === 0) saveState();
+    }, 1000);
+    btn.textContent = "Pause Timer";
+  }
+};
+
+document.getElementById("prevSecBtn").onclick = () => {
+  if (state.currentSection > 0) { state.currentSection--; saveState(); renderSection(); renderNav(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+};
+document.getElementById("nextSecBtn").onclick = () => {
+  if (state.currentSection < SECTIONS.length - 1) { state.currentSection++; saveState(); renderSection(); renderNav(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+  else exportJson();
+};
+document.getElementById("exportBtn").onclick = exportJson;
+document.getElementById("copyBtn").onclick = copyForCoach;
+document.getElementById("resetBtn").onclick = () => {
+  if (!confirm("Reset all saved answers and timer?")) return;
+  state = { answers: {}, confidence: {}, elapsedSeconds: 0, currentSection: 0, startedAt: null };
+  saveState(); renderSection(); updateStats(); showToast("Exam reset.");
+};
+
+renderSection();
+updateStats();
+</script>
+</body>
+</html>
