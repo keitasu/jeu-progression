@@ -1,0 +1,62 @@
+[
+  {
+    "id": "drill-edit-flow",
+    "domaine": "Angular",
+    "titre": "Edit form flow: ActivatedRoute -> GET -> patchValue -> PUT without duplicate POST",
+    "stage": 0,
+    "nextReview": "2026-12-29",
+    "lastResult": null,
+    "attempts": 0,
+    "gapRule": "Always return after branching into updatePatient() in onSubmit(), and update UI state on success."
+  },
+  {
+    "id": "drill-tx-proxy",
+    "domaine": "Spring Boot",
+    "titre": "@Transactional readOnly=true override + Spring AOP self-invocation gotcha",
+    "stage": 0,
+    "nextReview": "2026-12-29",
+    "lastResult": null,
+    "attempts": 0,
+    "gapRule": "Write methods inside a readOnly=true service need @AppTx/@Transactional(readOnly=false), and this.method() bypasses Spring proxies."
+  },
+  {
+    "id": "drill-dto-valid",
+    "domaine": "Spring Boot",
+    "titre": "Why DTOs instead of JPA entities + @Valid + Optional.orElseThrow -> 404",
+    "stage": 0,
+    "nextReview": "2026-12-30",
+    "lastResult": null,
+    "attempts": 0,
+    "gapRule": "Never bind entities directly in controllers; validate DTOs with @Valid and map missing Optionals to 404."
+  },
+  {
+    "id": "drill-observable-async",
+    "domaine": "Angular",
+    "titre": "Cold HttpClient Observable + async pipe + loading/empty/error states",
+    "stage": 0,
+    "nextReview": "2026-12-31",
+    "lastResult": null,
+    "attempts": 0,
+    "gapRule": "HttpClient returns cold Observables; async pipe subscribes and unsubscribes automatically."
+  },
+  {
+    "id": "drill-sql-left-join",
+    "domaine": "JPA / SQL",
+    "titre": "LEFT JOIN + GROUP BY + COUNT(child.id) including zero-row parents",
+    "stage": 0,
+    "nextReview": "2027-01-01",
+    "lastResult": null,
+    "attempts": 0,
+    "gapRule": "Use LEFT JOIN with filter in ON (not WHERE) and COUNT(child.id), not COUNT(*), to keep 0-count rows."
+  },
+  {
+    "id": "drill-jwt-401-403",
+    "domaine": "Security",
+    "titre": "401 vs 403, BCrypt hashing, and Angular HttpInterceptor + RouteGuard",
+    "stage": 0,
+    "nextReview": "2027-01-02",
+    "lastResult": null,
+    "attempts": 0,
+    "gapRule": "401 = unauthenticated (who are you?), 403 = forbidden (wrong role); passwords are one-way hashed with salt."
+  }
+]

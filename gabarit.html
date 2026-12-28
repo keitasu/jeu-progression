@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Ma progression</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Abderrahim — Progression</title>
 <style>
 *{box-sizing:border-box;margin:0}
 body{min-height:100vh;background:#17211c;color:#33261a;font:17px/1.35 "Palatino Linotype",Constantia,serif}
@@ -21,6 +21,9 @@ ul{list-style:none;padding:0}
 .q.ok:before{background:#4f8a4a}.q.ok{color:#6a583e}
 .r{padding:9px 0;border-bottom:1px solid #cdb886}.r strong{display:block;font-size:19px}.r span{color:#6a583e}.r.ok span{color:#2f6a2c;font-weight:bold}
 .gain{margin-top:14px;background:#33261a;color:#efe0bd;padding:10px 14px}
+.drills{margin-top:12px;border-top:2px solid #b98a3e;padding-top:10px;font-size:15px}
+.drills b{display:block;margin-bottom:4px}
+.drills .d{padding:4px 0;border-bottom:1px dashed #cdb886}
 #nouveau{position:absolute;z-index:1;left:50%;top:24px;transform:translateX(-50%);background:#33261a;color:#ffd98a;border:3px solid #d99a2b;padding:8px 18px;font-size:22px;font-weight:bold;text-align:center}
 @media(prefers-reduced-motion:no-preference){
  #heros{animation:h 1.6s steps(2) infinite}#boss{animation:h 2.2s steps(2) infinite}#nouveau{animation:pop .5s cubic-bezier(.2,.8,.2,1)}
@@ -36,40 +39,42 @@ ul{list-style:none;padding:0}
  <div id="nouveau" hidden></div>
 </header>
 <main class="bas">
- <section class="p"><h2>Compétences</h2><svg id="radar" viewBox="0 0 390 312" role="img"></svg></section>
- <section class="p"><h2 id="tq"></h2><ul id="quetes"></ul></section>
- <section class="p"><h2>Butin</h2><div id="butin"></div><div class="gain" id="gains"></div></section>
+ <section class="p"><h2>Skills</h2><svg id="radar" viewBox="0 0 390 312" role="img"></svg></section>
+ <section class="p"><h2 id="tq"></h2><ul id="quetes"></ul><div class="drills" id="drills"></div></section>
+ <section class="p"><h2>Rewards</h2><div id="butin"></div><div class="gain" id="gains"></div></section>
 </main>
 <script>
 const E=/*ETAT*/;
-const $=i=>document.getElementById(i),T=(i,t)=>$(i).textContent=t,esc=s=>String(s).replace(/[&<>"]/g,c=>`&#${c.charCodeAt()};`),nb=n=>n.toLocaleString('fr-FR');
+const $=i=>document.getElementById(i),T=(i,t)=>$(i).textContent=t,esc=s=>String(s).replace(/[&<>"]/g,c=>`&#${c.charCodeAt()};`),nb=n=>n.toLocaleString('en-US');
 const C={b:'#3d5f8f',s:'#e8b98a',k:'#1d1814',c:'#8f2f2a',t:'#a87b45',y:'#e0a932',p:'#3b3a4a',o:'#4c321f',w:'#dfe6e6',g:'#9aa5a8',r:'#fff3d6',d:'#96651c',v:'#5c8a4c',V:'#3b5f35',a:'#3fa7b8',A:'#256c7a'};
 const S={heros:["....bbbbb.....","...bbbbbbb....","..bbbsssbb...w","..bbsksksb..ww","..bbsssssb..w.","...bbsssb..ww.","..cccccccc.w..",".ccctttttcsw..",".cc.ttttt.ss..",".ss.tytyt.....","....ttttt.....","....ppppp.....","....pp.pp.....","....pp.pp.....","...ooo.ooo....",".............."],
 cadenas:["....gggggggg....","...gg......gg...","...gg......gg...","...gg......gg...","...gg......gg...",".yyyyyyyyyyyyyy.",".yyyyyyyyyyyyyy.",".yyrryyyyyyrryy.",".yyrkyyyyyykryy.",".yyyyyyyyyyyyyy.",".yyyyyyyyyyyyyy.",".yyykrkrrkrkyyy.",".yyyrkrkkrkryyy.",".dddddddddddddd.","..dd........dd..",".ddd........ddd."],
 ogre:["....vvvvvvvv....","...vvvvvvvvvv...","...vrkvvvvkrv...","...vvvvvvvvvv...","...vvkkkkkkvv...","...vvrkkkkrvv...","..vvvvvvvvvvvv..",".vvttttttttttvv.",".vvtddddddddtvv.",".vvtdttttttdtvv.",".vvtdttttttdtvv.",".vvtddddddddtvv.","...tttttttttt...","...VVV....VVV...","...VVV....VVV...","..VVVV....VVVV.."],
 hydre:["......aaaa......","......kaak......",".aaa..aaaa..aaa.",".kak..arra..kak.",".aaa...aa...aaa.",".ara...aa...ara.","..aa...aa...aa..","..aaa..aa..aaa..","...aaaaaaaaaa...","...aaAAAAAAaa...","..aaaAAAAAAaaa..","..aaaAAAAAAaaa..","..aaaaaaaaaaaa..","...aaaaaaaaaa...","...AA..AA..AA...","..AAA.AAA.AAA..."],
 recruteur:["....kkkkkkkk....","...kkkkkkkkkk...","...kssssssssk...","...skkksskkks...","...skrkkkkrks...","...skkksskkks...","....ssssssss....","....sskkkkss....",".....ssssss.....","..pppprccrpppp..",".pppppprcppppppp",".pp.pppccppp.pp.",".pp.pppccppp.oo.",".ss.pppppppp.oo.","....ppp..ppp....","...kkkk..kkkk..."]};
-function px(id,m){let o='';m.forEach((l,y)=>[...l].forEach((c,x)=>{if(C[c])o+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${C[c]}"/>`}));$(id).setAttribute('viewBox',`0 0 ${m[0].length} ${m.length}`);$(id).innerHTML=o}
-px('heros',S.heros);px('boss',S[E.boss.sprite]);
+function px(id,m){if(!m)return;let o='';m.forEach((l,y)=>[...l].forEach((c,x)=>{if(C[c])o+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${C[c]}"/>`}));$(id).setAttribute('viewBox',`0 0 ${m[0].length} ${m.length}`);$(id).innerHTML=o}
+px('heros',S.heros);px('boss',S[E.boss.sprite]||S.cadenas);
 if(E.boss.battu)$('boss').style.opacity=.25;
-T('joueur',E.joueur);T('niv','Niveau '+E.niveau);T('xp',`${nb(E.reste)} / ${nb(E.palier)} XP`);T('serie',E.serie?`Série : ${E.serie} jour${E.serie>1?'s':''}`:'Série à lancer ce soir');
-T('nom',E.boss.nom);T('num','Boss '+E.boss.n);T('pv',E.boss.pv+' / 100 PV');
-const jour=new Date(E.boss.combat+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
-T('combat',E.boss.battu?'Vaincu':E.boss.combat<E.aujourdhui?'Combat à faire':E.boss.combat===E.aujourdhui?"Combat aujourd'hui":'Combat '+jour);
-T('tq','Quêtes de la semaine '+E.boss.n);
-$('quetes').innerHTML=E.quetes.map(q=>`<li class="q ${q.faite?'ok':''}"><span>${esc(q.texte)}</span><b>${q.faite?'Fait':'+'+q.xp}</b></li>`).join('');
-const R=[[E.butin.jour,E.recompenses[0],'Débloqué',"Atteins l'objectif du jour"],[E.butin.semaine,E.recompenses[1],'Débloqué',"Bats le boss de la semaine"],[E.butin.final,E.recompenses[2],'Débloqué','Bats le boss final']];
+T('joueur',E.joueur);T('niv','Level '+E.niveau);T('xp',`${nb(E.reste)} / ${nb(E.palier)} XP`);T('serie',E.serie?`Streak: ${E.serie} day${E.serie>1?'s':''}`:'Start streak today');
+T('nom',E.boss.nom);T('num','Week '+E.boss.n+' Boss');T('pv',E.boss.pv+' / 100 HP');
+const jour=new Date(E.boss.combat+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+T('combat',E.boss.battu?'Defeated':E.boss.combat<E.aujourdhui?'Boss overdue':E.boss.combat===E.aujourdhui?'Boss fight today':'Fight '+jour);
+T('tq','Week '+E.boss.n+' Quests');
+$('quetes').innerHTML=E.quetes.map(q=>`<li class="q ${q.faite?'ok':''}"><span>${esc(q.texte)}</span><b>${q.faite?'Done':'+'+q.xp}</b></li>`).join('');
+const D=E.drills||{total:0,due:[],learned:0};
+$('drills').innerHTML=`<b>Spaced Repetition (${D.learned}/${D.total} mastered · ${D.due.length} due)</b>`+(D.due.length?D.due.slice(0,3).map(d=>`<div class="d">[${esc(d.stage)}] ${esc(d.domaine)}: ${esc(d.titre)}</div>`).join(''):'<div class="d">No overdue drills today — ready to build!</div>');
+const R=[[E.butin.jour,E.recompenses[0],'Unlocked','Hit your daily goal'],[E.butin.semaine,E.recompenses[1],'Unlocked','Defeat the weekly boss'],[E.butin.final,E.recompenses[2],'Unlocked','Defeat the final boss']];
 $('butin').innerHTML=R.map(r=>`<div class="r ${r[0]?'ok':''}"><strong>${esc(r[1])}</strong><span>${r[0]?r[2]:r[3]}</span></div>`).join('');
-$('gains').innerHTML=E.derniers.length?`<b>Derniers gains</b>${E.derniers.map(g=>`<div class="lig"><span>${esc(g.texte)}</span><b>+${g.xp}</b></div>`).join('')}`:'<b>La partie commence</b><br>Ton premier XP tombera au récit de ce soir.';
-const P=(i,r)=>{const a=-Math.PI/2+i*Math.PI/3;return[195+r*Math.cos(a),156+r*Math.sin(a)]},poly=f=>E.domaines.map((d,i)=>P(i,f(d)).join()).join(' ');
+$('gains').innerHTML=E.derniers.length?`<b>Recent XP</b>${E.derniers.map(g=>`<div class="lig"><span>${esc(g.texte)}</span><b>+${g.xp}</b></div>`).join('')}`:'<b>Journey started</b><br>Complete your Placement Exam to calibrate your skills.';
+const N=Math.max(3,E.domaines.length);
+const P=(i,r)=>{const a=-Math.PI/2+i*(2*Math.PI/N);return[195+r*Math.cos(a),156+r*Math.sin(a)]},poly=f=>E.domaines.map((d,i)=>P(i,f(d)).join()).join(' ');
 const max=Math.max(5,...E.domaines.map(d=>Math.ceil(d.valeur)));
-$('radar').setAttribute('aria-label',E.domaines.map(d=>`${d.nom} niveau ${d.niveau}`).join(', '));
-$('radar').innerHTML=Array.from({length:max},(_,n)=>`<polygon points="${poly(()=>(n+1)*110/max)}" fill="none" stroke="#b9a16a"/>`).join('')+`<polygon points="${poly(d=>d.valeur*110/max)}" fill="#4f8a4a88" stroke="#2f6a2c" stroke-width="3"/>`+E.domaines.map((d,i)=>{const p=P(i,122),a=i%3?i<3?'start':'end':'middle',y=p[1]+(i===0?-14:i===3?10:-4);return`<text text-anchor="${a}" fill="#33261a" font-size="16"><tspan x="${p[0]}" y="${y}" font-weight="bold">${d.nom}</tspan><tspan x="${p[0]}" y="${y+18}">Niv. ${d.niveau}</tspan></text>`}).join('');
-// L'XP gagné depuis la dernière ouverture s'affiche une fois, puis les barres se remplissent.
-let avant=null;try{avant=JSON.parse(localStorage.getItem('jeu'))}catch{}
-try{localStorage.setItem('jeu',JSON.stringify({total:E.total,niveau:E.niveau}))}catch{}
+$('radar').setAttribute('aria-label',E.domaines.map(d=>`${d.nom} level ${d.niveau}`).join(', '));
+$('radar').innerHTML=Array.from({length:max},(_,n)=>`<polygon points="${poly(()=>(n+1)*110/max)}" fill="none" stroke="#b9a16a"/>`).join('')+`<polygon points="${poly(d=>d.valeur*110/max)}" fill="#4f8a4a88" stroke="#2f6a2c" stroke-width="3"/>`+E.domaines.map((d,i)=>{const p=P(i,120),a=Math.abs(p[0]-195)<8?'middle':p[0]>195?'start':'end',y=p[1]+(p[1]<60?-12:p[1]>250?12:-4);return`<text text-anchor="${a}" fill="#33261a" font-size="14"><tspan x="${p[0]}" y="${y}" font-weight="bold">${esc(d.nom)}</tspan><tspan x="${p[0]}" y="${y+16}">Lv. ${d.niveau}</tspan></text>`}).join('');
+let avant=null;try{avant=JSON.parse(localStorage.getItem('jeu_abderrahim'))}catch{}
+try{localStorage.setItem('jeu_abderrahim',JSON.stringify({total:E.total,niveau:E.niveau}))}catch{}
 const gagne=E.total-(avant?.total??0);
-if(gagne>0){$('nouveau').hidden=false;T('nouveau',(E.niveau>(avant?.niveau??1)?`Niveau ${E.niveau} atteint ! `:'')+`+${nb(gagne)} XP`)}
+if(gagne>0){$('nouveau').hidden=false;T('nouveau',(E.niveau>(avant?.niveau??1)?`Level ${E.niveau} reached! `:'')+`+${nb(gagne)} XP`)}
 $('bxp').style.width=$('bpv').style.width=0;$('bpv').offsetWidth;
 $('bxp').style.width=100*E.reste/E.palier+'%';$('bpv').style.width=E.boss.pv+'%';
 </script></body></html>

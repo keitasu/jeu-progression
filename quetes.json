@@ -1,29 +1,62 @@
 {
-  "joueur": "Joueur 1",
+  "joueur": "Abderrahim",
   "debut": "2026-12-28",
-  "projet": "",
-  "recompenses": ["Un épisode de série", "Sortie ou demi-journée off", "Un cadeau pour toi"],
-  "depart": { "JavaScript": 0, "Node": 0, "Sécurité": 0, "Git": 0, "SQL": 0, "React": 0 },
+  "projet": "F:/CDI/OptiCare",
+  "candidatures": "E:/personal-workspace/candidatures/suivi.csv",
+  "recompenses": [
+    "Guilt-free gaming or anime episode after daily goal",
+    "Half-day off or fun play-mode build (Godot / UI experiment)",
+    "OptiCare v1.0 Dockerized, live demo & interview-ready milestone"
+  ],
+  "depart": {
+    "Spring Boot": 0,
+    "Angular": 0,
+    "JPA / SQL": 0,
+    "Security": 0,
+    "Testing / DevOps": 0,
+    "Career / Pitch": 0
+  },
   "semaines": [
-    { "boss": "Le Gardien des clés", "sprite": "cadenas", "quetes": [
-      { "id": "s1-fonction", "texte": "Écrire une petite fonction", "domaine": "JavaScript", "xp": 60 },
-      { "id": "s1-pr", "texte": "Première pull request", "domaine": "Git", "xp": 60 },
-      { "id": "s1-conflit", "texte": "Résoudre un conflit Git", "domaine": "Git", "xp": 120 },
-      { "id": "s1-jwt", "texte": "Expliquer le JWT sans aide", "domaine": "Sécurité", "xp": 150 } ] },
-    { "boss": "L'Ogre des données", "sprite": "ogre", "quetes": [
-      { "id": "s2-join", "texte": "Écrire une jointure SQL", "domaine": "SQL", "xp": 120 },
-      { "id": "s2-transaction", "texte": "Expliquer une transaction sans aide", "domaine": "SQL", "xp": 150 },
-      { "id": "s2-api", "texte": "Créer une route d'API", "domaine": "Node", "xp": 100 },
-      { "id": "s2-async", "texte": "Expliquer async / await sans aide", "domaine": "JavaScript", "xp": 120 } ] },
-    { "boss": "L'Hydre React", "sprite": "hydre", "quetes": [
-      { "id": "s3-state", "texte": "Expliquer composant et state", "domaine": "React", "xp": 150 },
-      { "id": "s3-key", "texte": "Expliquer la key d'une liste", "domaine": "React", "xp": 80 },
-      { "id": "s3-effect", "texte": "Expliquer useEffect et l'appel d'API", "domaine": "React", "xp": 150 },
-      { "id": "s3-ecran", "texte": "Créer un écran avec une liste", "domaine": "React", "xp": 100 } ] },
-    { "boss": "Le Recruteur", "sprite": "recruteur", "quetes": [
-      { "id": "s4-ligne", "texte": "Mettre un projet en ligne", "domaine": "Node", "xp": 100 },
-      { "id": "s4-readme", "texte": "README clair et captures", "domaine": "Git", "xp": 60 },
-      { "id": "s4-tests", "texte": "Expliquer un test automatisé", "domaine": "Node", "xp": 120 },
-      { "id": "s4-projet", "texte": "Raconter son projet en 2 minutes", "domaine": "Général", "xp": 100 } ] }
+    {
+      "boss": "The Code Reviewer",
+      "sprite": "cadenas",
+      "quetes": [
+        { "id": "w1-bugs", "texte": "Fix the 3 real OptiCare bugs (edit flow, @Transactional, live delete)", "domaine": "Spring Boot", "xp": 140 },
+        { "id": "w1-search", "texte": "Build case-insensitive patient search (GET /api/patients?q= + SearchComponent)", "domaine": "Angular", "xp": 130 },
+        { "id": "w1-detail", "texte": "Patient detail route /patients/:id + @Past birth-date validation", "domaine": "Angular", "xp": 120 },
+        { "id": "w1-async", "texte": "Loading / empty / error states with async pipe", "domaine": "Angular", "xp": 130 },
+        { "id": "w1-email-no-ai", "texte": "Transfer test (zero AI): add email field end-to-end in < 45 min", "domaine": "Spring Boot", "xp": 180 }
+      ]
+    },
+    {
+      "boss": "The Data Ogre",
+      "sprite": "ogre",
+      "quetes": [
+        { "id": "w2-relations", "texte": "Practitioner & Appointment entities with @ManyToOne FKs verified in Postgres", "domaine": "JPA / SQL", "xp": 150 },
+        { "id": "w2-booking-api", "texte": "POST /api/appointments enforcing 404, 400 past-time, and 409 conflict rules", "domaine": "Spring Boot", "xp": 160 },
+        { "id": "w2-sql-queries", "texte": "Day agenda query + closed-book SQL JOIN / GROUP BY / COUNT drill", "domaine": "JPA / SQL", "xp": 150 },
+        { "id": "w2-today-ui", "texte": "Angular /today screen: filter by practitioner, book & cancel appointment", "domaine": "Angular", "xp": 140 }
+      ]
+    },
+    {
+      "boss": "The Security Hydra",
+      "sprite": "hydre",
+      "quetes": [
+        { "id": "w3-jwt-back", "texte": "Spring Security + JWT login + BCrypt hashing (explain 401 vs 403 cold)", "domaine": "Security", "xp": 180 },
+        { "id": "w3-jwt-front", "texte": "Angular HttpInterceptor + RouteGuard + ADMIN vs ORTHOPTIST 403", "domaine": "Security", "xp": 160 },
+        { "id": "w3-mockito", "texte": "Write 5 real JUnit 5 + Mockito unit tests on Patient & Appointment services", "domaine": "Testing / DevOps", "xp": 170 },
+        { "id": "w3-error-advice", "texte": "Global @RestControllerAdvice + clean REST endpoints & DTOs", "domaine": "Spring Boot", "xp": 130 }
+      ]
+    },
+    {
+      "boss": "The Hiring Manager",
+      "sprite": "recruteur",
+      "quetes": [
+        { "id": "w4-docker", "texte": "Dockerize OptiCare (Postgres + Spring Boot + Angular via docker-compose)", "domaine": "Testing / DevOps", "xp": 170 },
+        { "id": "w4-ci", "texte": "GitHub Actions CI running mvn test + Angular build on every push", "domaine": "Testing / DevOps", "xp": 140 },
+        { "id": "w4-market-edge", "texte": "Explain N+1 queries, pagination, caching & HTTP idempotency cold", "domaine": "JPA / SQL", "xp": 150 },
+        { "id": "w4-demo-pitch", "texte": "Tag v1.0, FR/EN README + screenshots + 2-min live architecture pitch", "domaine": "Career / Pitch", "xp": 180 }
+      ]
+    }
   ]
 }
