@@ -1,0 +1,29 @@
+{
+  "joueur": "Joueur 1",
+  "debut": "2026-12-28",
+  "projet": "",
+  "recompenses": ["Un épisode de série", "Sortie ou demi-journée off", "Un cadeau pour toi"],
+  "depart": { "JavaScript": 0, "Node": 0, "Sécurité": 0, "Git": 0, "SQL": 0, "React": 0 },
+  "semaines": [
+    { "boss": "Le Gardien des clés", "sprite": "cadenas", "quetes": [
+      { "id": "s1-fonction", "texte": "Écrire une petite fonction", "domaine": "JavaScript", "xp": 60 },
+      { "id": "s1-pr", "texte": "Première pull request", "domaine": "Git", "xp": 60 },
+      { "id": "s1-conflit", "texte": "Résoudre un conflit Git", "domaine": "Git", "xp": 120 },
+      { "id": "s1-jwt", "texte": "Expliquer le JWT sans aide", "domaine": "Sécurité", "xp": 150 } ] },
+    { "boss": "L'Ogre des données", "sprite": "ogre", "quetes": [
+      { "id": "s2-join", "texte": "Écrire une jointure SQL", "domaine": "SQL", "xp": 120 },
+      { "id": "s2-transaction", "texte": "Expliquer une transaction sans aide", "domaine": "SQL", "xp": 150 },
+      { "id": "s2-api", "texte": "Créer une route d'API", "domaine": "Node", "xp": 100 },
+      { "id": "s2-async", "texte": "Expliquer async / await sans aide", "domaine": "JavaScript", "xp": 120 } ] },
+    { "boss": "L'Hydre React", "sprite": "hydre", "quetes": [
+      { "id": "s3-state", "texte": "Expliquer composant et state", "domaine": "React", "xp": 150 },
+      { "id": "s3-key", "texte": "Expliquer la key d'une liste", "domaine": "React", "xp": 80 },
+      { "id": "s3-effect", "texte": "Expliquer useEffect et l'appel d'API", "domaine": "React", "xp": 150 },
+      { "id": "s3-ecran", "texte": "Créer un écran avec une liste", "domaine": "React", "xp": 100 } ] },
+    { "boss": "Le Recruteur", "sprite": "recruteur", "quetes": [
+      { "id": "s4-ligne", "texte": "Mettre un projet en ligne", "domaine": "Node", "xp": 100 },
+      { "id": "s4-readme", "texte": "README clair et captures", "domaine": "Git", "xp": 60 },
+      { "id": "s4-tests", "texte": "Expliquer un test automatisé", "domaine": "Node", "xp": 120 },
+      { "id": "s4-projet", "texte": "Raconter son projet en 2 minutes", "domaine": "Général", "xp": 100 } ] }
+  ]
+}
