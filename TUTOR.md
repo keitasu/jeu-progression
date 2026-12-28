@@ -31,14 +31,23 @@ Goal: turn Abderrahim into an **unmistakably hireable Full-Stack & AI Software E
 
 ## Daily Operating Rhythm (4 × 45 min + Strict Pauses)
 - **06:00–09:00:** Wake up, Fajr, zero X/Twitter, 9:00 AM Job Search Automation.
-- **Block 1 (45 min):** 10 min gap rules → 20 min due spaced-repetition drill (`--due`) → 15 min read quest + write 3-min prediction.
+- **Block 1 (45 min):** 10 min Anki flashcard review (scheduled daily on Google Calendar) → 20 min due spaced-repetition rebuild drill (`node jeu.mjs --due`) → 15 min read quest + write 3-min prediction.
 - **Pause (10 min):** Walk/stretch, no phone.
 - **Block 2 (45 min):** Hardest core OptiCare build (45-min cap, `L1 → L2 → L3`).
 - **Pause (10 min):** Step away.
 - **Block 3 (45 min):** Finish feature + test/verify edge cases.
 - **Pause (10 min):** Step away.
-- **Block 4 (45 min):** Clean commit (`keitasu`) + job application follow-up (`suivi.csv` / `a-finir.md`) + Coach Check-in (`xp.json` & `drills.json` updated + tomorrow's 1-line task).
+- **Block 4 (45 min):** Clean commit (`keitasu`) + job application follow-up (`suivi.csv` / `a-finir.md`) + Coach Check-in (`xp.json` & `drills.json` updated, **5–10 new Anki flashcards generated from today's mistakes/gaps** via `flashcards.json` + `anki-sync.mjs`, and tomorrow's 1-line task + Anki revision block scheduled).
 - **Evening:** Guilt-free relax/gaming/anime after daily goal is verified.
+
+---
+
+## Daily Anki Flashcard & Revision Loop (`anki-sync.mjs`)
+- **Creation (End of every work session / exam):** Coach converts that day's real mistakes, second lookups, and code-reading traps into **5–10 atomic cards** in `flashcards.json` (under `Coach::Spring Boot`, `Coach::Angular`, `Coach::SQL`, `Coach::Security`, `Coach::Testing`, `Coach::AI & Career`).
+- **Syncing into Anki:**
+  - Live mode (with AnkiConnect add-on `2055492159` running): `node anki-sync.mjs --push` pushes cards directly and `node anki-sync.mjs --stats` reads review counts & struggling/leech cards.
+  - Fallback mode (zero setup): `node anki-sync.mjs --export` builds `anki-export.tsv` for 2-click Anki **File → Import**.
+- **Revision Scheduling:** Coach schedules daily Anki review blocks on Google Calendar (start of Block 1 + optional 5-min evening recap) and turns recurring leech cards into closed-book rebuild drills.
 
 ---
 
