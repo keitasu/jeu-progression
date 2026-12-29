@@ -1,62 +1,72 @@
 [
   {
-    "id": "drill-edit-flow",
+    "id": "drill-angular-edit-delete",
     "domaine": "Angular",
-    "titre": "Edit form flow: ActivatedRoute -> GET -> patchValue -> PUT without duplicate POST",
-    "stage": 0,
-    "nextReview": "2026-12-29",
-    "lastResult": null,
-    "attempts": 0,
-    "gapRule": "Always return after branching into updatePatient() in onSubmit(), and update UI state on success."
-  },
-  {
-    "id": "drill-tx-proxy",
-    "domaine": "Spring Boot",
-    "titre": "@Transactional readOnly=true override + Spring AOP self-invocation gotcha",
-    "stage": 0,
-    "nextReview": "2026-12-29",
-    "lastResult": null,
-    "attempts": 0,
-    "gapRule": "Write methods inside a readOnly=true service need @AppTx/@Transactional(readOnly=false), and this.method() bypasses Spring proxies."
-  },
-  {
-    "id": "drill-dto-valid",
-    "domaine": "Spring Boot",
-    "titre": "Why DTOs instead of JPA entities + @Valid + Optional.orElseThrow -> 404",
+    "titre": "Fix PatientForm onSubmit() return + PatientComponent onDelete() array filter + patchValue vs setValue",
     "stage": 0,
     "nextReview": "2026-12-30",
-    "lastResult": null,
+    "lastResult": "exam-miss",
     "attempts": 0,
-    "gapRule": "Never bind entities directly in controllers; validate DTOs with @Valid and map missing Optionals to 404."
+    "gapRule": "Always return after updatePatient() in onSubmit(), filter local array after 204 DELETE, and patchValue = partial update while setValue = full object."
   },
   {
-    "id": "drill-observable-async",
-    "domaine": "Angular",
-    "titre": "Cold HttpClient Observable + async pipe + loading/empty/error states",
+    "id": "drill-java-hashmap-syntax",
+    "domaine": "Spring Boot",
+    "titre": "Write countNames(List<String>) in clean Java + == vs .equals() + hashCode() contract",
+    "stage": 0,
+    "nextReview": "2026-12-30",
+    "lastResult": "exam-miss",
+    "attempts": 0,
+    "gapRule": "== checks object reference, .equals() checks value; equal objects must share hashCode(); use names.size(), s.trim().toLowerCase(), map.merge(k, 1, Integer::sum)."
+  },
+  {
+    "id": "drill-tx-http-codes",
+    "domaine": "Spring Boot",
+    "titre": "@Transactional(readOnly=true) write override + HTTP 201/400/401/403/404/409 + Singleton @Service risk",
     "stage": 0,
     "nextReview": "2026-12-31",
-    "lastResult": null,
+    "lastResult": "exam-miss",
     "attempts": 0,
-    "gapRule": "HttpClient returns cold Observables; async pipe subscribes and unsubscribes automatically."
+    "gapRule": "Write methods in readOnly=true services need @AppTx; 400=bad input, 401=unauthenticated, 403=forbidden, 404=missing, 409=conflict; never store request state in a Singleton @Service."
+  },
+  {
+    "id": "drill-rxjs-async-switchmap",
+    "domaine": "Angular",
+    "titre": "Cold HttpClient Observable + async pipe auto-unsubscribe + switchMap live search",
+    "stage": 0,
+    "nextReview": "2027-01-01",
+    "lastResult": "exam-miss",
+    "attempts": 0,
+    "gapRule": "HttpClient Observables are cold until subscribed; async pipe prevents leaks; switchMap cancels stale HTTP requests on new keystrokes."
   },
   {
     "id": "drill-sql-left-join",
     "domaine": "JPA / SQL",
-    "titre": "LEFT JOIN + GROUP BY + COUNT(child.id) including zero-row parents",
-    "stage": 0,
-    "nextReview": "2027-01-01",
-    "lastResult": null,
-    "attempts": 0,
-    "gapRule": "Use LEFT JOIN with filter in ON (not WHERE) and COUNT(child.id), not COUNT(*), to keep 0-count rows."
-  },
-  {
-    "id": "drill-jwt-401-403",
-    "domaine": "Security",
-    "titre": "401 vs 403, BCrypt hashing, and Angular HttpInterceptor + RouteGuard",
+    "titre": "Write LEFT JOIN + COUNT(a.id) keeping 0-count patients + explain JPA N+1 & JOIN FETCH",
     "stage": 0,
     "nextReview": "2027-01-02",
-    "lastResult": null,
+    "lastResult": "exam-miss",
     "attempts": 0,
-    "gapRule": "401 = unauthenticated (who are you?), 403 = forbidden (wrong role); passwords are one-way hashed with salt."
+    "gapRule": "Put child filter in LEFT JOIN ON (not WHERE) and COUNT(a.id), not COUNT(*); fix N+1 with JOIN FETCH or @EntityGraph."
+  },
+  {
+    "id": "drill-security-jwt-bcrypt",
+    "domaine": "Security",
+    "titre": "BCrypt salted hashing + JWT Base64 payload vs signature + HttpInterceptor vs RouteGuard",
+    "stage": 0,
+    "nextReview": "2027-01-03",
+    "lastResult": "exam-miss",
+    "attempts": 0,
+    "gapRule": "Passwords are one-way salted hashes (BCrypt); JWT payload is readable Base64, integrity comes from the signature; real auth lives on the backend."
+  },
+  {
+    "id": "drill-cv-rag-pitch",
+    "domaine": "Career / Pitch",
+    "titre": "90-second Interact Agency OCR + Embeddings + pgvector walkthrough + 2 failure modes",
+    "stage": 0,
+    "nextReview": "2027-01-04",
+    "lastResult": "exam-miss",
+    "attempts": 0,
+    "gapRule": "Know every stage of your CV project cold (PDF -> Tesseract OCR -> chunk/clean -> embeddings -> pgvector cosine search + SQL filters) and real failure modes (noisy scans, chunk boundaries)."
   }
 ]

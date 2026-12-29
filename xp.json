@@ -1,1 +1,15 @@
-[]
+[
+  {
+    "date": "2026-12-29",
+    "type": "exam",
+    "domaine": "Career / Pitch",
+    "texte": "Baseline Placement Exam completed (73/280 — 26%, honest closed-book)",
+    "xp": 120
+  },
+  {
+    "date": "2026-12-29",
+    "type": "minimum",
+    "domaine": "Career / Pitch",
+    "texte": "Day 1 win: 2h closed-book baseline diagnostic completed"
+  }
+]

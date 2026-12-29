@@ -9,32 +9,32 @@
     "OptiCare v1.0 Dockerized, live demo & interview-ready milestone"
   ],
   "depart": {
-    "Spring Boot": 0,
-    "Angular": 0,
-    "JPA / SQL": 0,
-    "Security": 0,
-    "Testing / DevOps": 0,
-    "Career / Pitch": 0
+    "Spring Boot": 65,
+    "Angular": 15,
+    "JPA / SQL": 45,
+    "Security": 45,
+    "Testing / DevOps": 110,
+    "Career / Pitch": 60
   },
   "semaines": [
     {
       "boss": "The Code Reviewer",
       "sprite": "cadenas",
       "quetes": [
-        { "id": "w1-bugs", "texte": "Fix the 3 real OptiCare bugs (edit flow, @Transactional, live delete)", "domaine": "Spring Boot", "xp": 140 },
-        { "id": "w1-search", "texte": "Build case-insensitive patient search (GET /api/patients?q= + SearchComponent)", "domaine": "Angular", "xp": 130 },
-        { "id": "w1-detail", "texte": "Patient detail route /patients/:id + @Past birth-date validation", "domaine": "Angular", "xp": 120 },
-        { "id": "w1-async", "texte": "Loading / empty / error states with async pipe", "domaine": "Angular", "xp": 130 },
-        { "id": "w1-email-no-ai", "texte": "Transfer test (zero AI): add email field end-to-end in < 45 min", "domaine": "Spring Boot", "xp": 180 }
+        { "id": "w1-bugs", "texte": "Fix the 3 real OptiCare bugs (edit return, live delete filter, @AppTx on savePatient)", "domaine": "Angular", "xp": 150 },
+        { "id": "w1-java-drill", "texte": "Java muscle memory (zero AI): countNames HashMap, equals/hashCode, Optional.orElseThrow", "domaine": "Spring Boot", "xp": 130 },
+        { "id": "w1-cv-defense", "texte": "Lock down 90s Interact Agency OCR/pgvector walkthrough + 2 failure modes cold", "domaine": "Career / Pitch", "xp": 120 },
+        { "id": "w1-search", "texte": "Build case-insensitive patient search (GET /api/patients?q= + SearchComponent with switchMap/async)", "domaine": "Angular", "xp": 160 },
+        { "id": "w1-sql-core", "texte": "Write 3 SQL queries from memory (LEFT JOIN + COUNT, GROUP BY) + explain N+1 cold", "domaine": "JPA / SQL", "xp": 140 }
       ]
     },
     {
       "boss": "The Data Ogre",
       "sprite": "ogre",
       "quetes": [
+        { "id": "w2-detail-email", "texte": "Patient detail /patients/:id + @Past validation + add email field zero-AI (<45m)", "domaine": "Angular", "xp": 150 },
         { "id": "w2-relations", "texte": "Practitioner & Appointment entities with @ManyToOne FKs verified in Postgres", "domaine": "JPA / SQL", "xp": 150 },
-        { "id": "w2-booking-api", "texte": "POST /api/appointments enforcing 404, 400 past-time, and 409 conflict rules", "domaine": "Spring Boot", "xp": 160 },
-        { "id": "w2-sql-queries", "texte": "Day agenda query + closed-book SQL JOIN / GROUP BY / COUNT drill", "domaine": "JPA / SQL", "xp": 150 },
+        { "id": "w2-booking-api", "texte": "POST /api/appointments enforcing 201, 400 past-time, 404 unknown, 409 double-book", "domaine": "Spring Boot", "xp": 160 },
         { "id": "w2-today-ui", "texte": "Angular /today screen: filter by practitioner, book & cancel appointment", "domaine": "Angular", "xp": 140 }
       ]
     },
@@ -42,10 +42,10 @@
       "boss": "The Security Hydra",
       "sprite": "hydre",
       "quetes": [
-        { "id": "w3-jwt-back", "texte": "Spring Security + JWT login + BCrypt hashing (explain 401 vs 403 cold)", "domaine": "Security", "xp": 180 },
+        { "id": "w3-jwt-back", "texte": "Spring Security + JWT login + BCrypt hashing (explain 401 vs 403 & JWT signature cold)", "domaine": "Security", "xp": 180 },
         { "id": "w3-jwt-front", "texte": "Angular HttpInterceptor + RouteGuard + ADMIN vs ORTHOPTIST 403", "domaine": "Security", "xp": 160 },
         { "id": "w3-mockito", "texte": "Write 5 real JUnit 5 + Mockito unit tests on Patient & Appointment services", "domaine": "Testing / DevOps", "xp": 170 },
-        { "id": "w3-error-advice", "texte": "Global @RestControllerAdvice + clean REST endpoints & DTOs", "domaine": "Spring Boot", "xp": 130 }
+        { "id": "w3-error-advice", "texte": "Global @RestControllerAdvice + clean REST endpoints & DTOs (number IDs)", "domaine": "Spring Boot", "xp": 130 }
       ]
     },
     {
@@ -54,7 +54,7 @@
       "quetes": [
         { "id": "w4-docker", "texte": "Dockerize OptiCare (Postgres + Spring Boot + Angular via docker-compose)", "domaine": "Testing / DevOps", "xp": 170 },
         { "id": "w4-ci", "texte": "GitHub Actions CI running mvn test + Angular build on every push", "domaine": "Testing / DevOps", "xp": 140 },
-        { "id": "w4-market-edge", "texte": "Explain N+1 queries, pagination, caching & HTTP idempotency cold", "domaine": "JPA / SQL", "xp": 150 },
+        { "id": "w4-market-edge", "texte": "Explain N+1, indexes, ACID, pagination & Python/Flask async workers cold", "domaine": "JPA / SQL", "xp": 150 },
         { "id": "w4-demo-pitch", "texte": "Tag v1.0, FR/EN README + screenshots + 2-min live architecture pitch", "domaine": "Career / Pitch", "xp": 180 }
       ]
     }

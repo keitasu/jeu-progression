@@ -1,1 +1,122 @@
-[]
+[
+  {
+    "id": "fc-01",
+    "deck": "Coach::Java & Spring",
+    "front": "Java: What is the difference between <code>==</code> and <code>.equals()</code> on objects, and why must you override <code>hashCode()</code> when overriding <code>equals()</code>?",
+    "back": "<b>==</b> compares object <b>references</b> (memory addresses).<br><b>.equals()</b> compares <b>content/value</b>.<br><b>hashCode() contract:</b> If <code>a.equals(b)</code> is true, <code>a.hashCode() == b.hashCode()</code> MUST be true — otherwise <code>HashMap</code>/<code>HashSet</code> looks in the wrong bucket and fails to find the object.",
+    "tags": ["java", "oop", "baseline-gap"],
+    "addedDate": "2026-12-29"
+  },
+  {
+    "id": "fc-02",
+    "deck": "Coach::Java & Spring",
+    "front": "Java: Interface vs Abstract Class — when do you pick an abstract class? And what does <code>final class</code> mean?",
+    "back": "Use an <b>abstract class</b> when closely related classes share <b>common state (fields) + partial implementation</b> (single inheritance). Use an <b>interface</b> for a capability/contract across unrelated classes (multiple implementation).<br><b>final class:</b> cannot be extended/subclassed (e.g., <code>String</code>).",
+    "tags": ["java", "oop", "baseline-gap"],
+    "addedDate": "2026-12-29"
+  },
+  {
+    "id": "fc-03",
+    "deck": "Coach::Java & Spring",
+    "front": "Java Syntax Recall: How do you count normalized strings in a <code>List&lt;String&gt;</code> in O(n) using a <code>HashMap</code>?",
+    "back": "<code>Map&lt;String, Integer&gt; counts = new HashMap&lt;&gt;();<br>for (String s : names) {<br>&nbsp;&nbsp;if (s == null || s.isBlank()) continue;<br>&nbsp;&nbsp;String key = s.trim().toLowerCase();<br>&nbsp;&nbsp;counts.merge(key, 1, Integer::sum);<br>}</code><br>Note: List uses <code>.size()</code> &amp; <code>.get(i)</code>, NOT <code>.length</code> or <code>[i]</code>.",
+    "tags": ["java", "collections", "baseline-gap"],
+    "addedDate": "2026-12-29"
+  },
+  {
+    "id": "fc-04",
+    "deck": "Coach::Java & Spring",
+    "front": "Java: Checked vs Unchecked exceptions, and why prefer <code>Optional.orElseThrow()</code> over <code>Optional.get()</code>?",
+    "back": "<b>Checked</b> (e.g. <code>IOException</code>): compiler forces <code>try/catch</code> or <code>throws</code>.<br><b>Unchecked</b> (<code>RuntimeException</code>): not enforced at compile time.<br><code>Optional.get()</code> throws a generic <code>NoSuchElementException</code> if empty; <code>.orElseThrow(() -&gt; new PatientNotFoundException(id))</code> throws a clean domain exception mapped to HTTP 404.",
+    "tags": ["java", "exceptions", "baseline-gap"],
+    "addedDate": "2026-12-29"
+  },
+  {
+    "id": "fc-05",
+    "deck": "Coach::Java & Spring",
+    "front": "Spring Boot: A <code>@Service</code> has <code>@Transactional(readOnly = true)</code> at class level. What happens if <code>savePatient()</code> has no annotation?",
+    "back": "<code>savePatient()</code> inherits <b>readOnly = true</b>! Writes need <code>@Transactional(readOnly = false)</code> (or your <code>@AppTx</code>). Also, calling <code>this.method()</code> inside the same class bypasses the Spring AOP proxy.",
+    "tags": ["spring", "transactional", "opticare-bug"],
+    "addedDate": "2026-12-29"
+  },
+  {
+    "id": "fc-06",
+    "deck": "Coach::Java & Spring",
+    "front": "HTTP Status Codes (Must know cold): Created, Bad Input, Missing Token, Wrong Role, Missing Resource, Double-Booking Conflict?",
+    "back": "<b>201</b> Created<br><b>400</b> Bad Request (validation / past date)<br><b>401</b> Unauthorized (no/invalid JWT — who are you?)<br><b>403</b> Forbidden (logged in, wrong role — not allowed)<br><b>404</b> Not Found (unknown ID)<br><b>409</b> Conflict (double-booked slot / duplicate)",
+    "tags": ["http", "rest", "baseline-gap"],
+    "addedDate": "2026-12-29"
+  },
+  {
+    "id": "fc-07",
+    "deck": "Coach::Java & Spring",
+    "front": "Spring Boot: Why prefer constructor injection over <code>@Autowired</code> field injection, and why are mutable fields in a <code>@Service</code> dangerous?",
+    "back": "<b>Constructor injection:</b> allows <code>private final</code> fields, guarantees dependencies exist, easy unit testing with <code>new Service(mockRepo)</code>.<br><b>Singleton scope:</b> One <code>@Service</code> instance serves ALL concurrent users — mutable per-request fields cause race conditions and user data leaks!",
+    "tags": ["spring", "di", "baseline-gap"],
+    "addedDate": "2026-12-29"
+  },
+  {
+    "id": "fc-08",
+    "deck": "Coach::Angular",
+    "front": "OptiCare Bug: In <code>PatientForm.onSubmit()</code>, what happened because <code>if (this.patientId !== null)</code> had no <code>return</code>?",
+    "back": "After calling <code>updatePatient()</code>, execution fell through and ALSO called <code>createPatient()</code> — creating a duplicate patient on every edit! Fix: add <code>return;</code> (or use <code>else</code>).",
+    "tags": ["angular", "opticare-bug"],
+    "addedDate": "2026-12-29"
+  },
+  {
+    "id": "fc-09",
+    "deck": "Coach::Angular",
+    "front": "Angular: After <code>deleteById(id)</code> returns 204 No Content, how do you remove the deleted row from <code>this.patients</code> without reloading the page?",
+    "back": "Inside <code>next: () =&gt; { this.patients = this.patients.filter(p =&gt; p.id !== id); }</code>",
+    "tags": ["angular", "state", "opticare-bug"],
+    "addedDate": "2026-12-29"
+  },
+  {
+    "id": "fc-10",
+    "deck": "Coach::Angular",
+    "front": "Angular RxJS: Why is <code>http.get()</code> lazy, why use the <code>async</code> pipe, and why use <code>switchMap</code> for a search box?",
+    "back": "<b>Cold Observable:</b> <code>http.get()</code> only sends the request when subscribed.<br><b>async pipe:</b> auto-subscribes AND auto-unsubscribes when the component is destroyed (no memory leaks).<br><b>switchMap:</b> cancels the previous in-flight HTTP request when a new keystroke arrives (prevents out-of-order results).",
+    "tags": ["angular", "rxjs", "baseline-gap"],
+    "addedDate": "2026-12-29"
+  },
+  {
+    "id": "fc-11",
+    "deck": "Coach::Angular",
+    "front": "Angular Forms &amp; TS: <code>patchValue()</code> vs <code>setValue()</code>, and why use <code>number</code> instead of <code>BigInt</code> for JSON IDs?",
+    "back": "<b>patchValue():</b> updates a partial subset of form fields safely (ignores missing/extra keys).<br><b>setValue():</b> requires EVERY control in the FormGroup to match or throws an error.<br><b>BigInt:</b> JSON has no BigInt type (<code>JSON.stringify</code> throws on BigInt); APIs return standard JS <code>number</code>.",
+    "tags": ["angular", "forms", "typescript"],
+    "addedDate": "2026-12-29"
+  },
+  {
+    "id": "fc-12",
+    "deck": "Coach::SQL & JPA",
+    "front": "SQL: Return every patient's <code>full_name</code> and their count of <code>PLANNED</code> appointments — INCLUDING patients with 0 planned appointments.",
+    "back": "<code>SELECT p.full_name, COUNT(a.id) AS planned_count<br>FROM patients p<br>LEFT JOIN appointments a<br>&nbsp;&nbsp;ON a.patient_id = p.id AND a.status = 'PLANNED'<br>GROUP BY p.id, p.full_name;</code><br>Key traps: filter in <b>ON</b> (not WHERE) and use <b>COUNT(a.id)</b> (not COUNT(*)).",
+    "tags": ["sql", "postgres", "baseline-gap"],
+    "addedDate": "2026-12-29"
+  },
+  {
+    "id": "fc-13",
+    "deck": "Coach::SQL & JPA",
+    "front": "JPA: What is the <b>N+1 query problem</b>, and how do you fix it?",
+    "back": "Running <b>1 query</b> to load N parents (e.g., 50 patients), then Hibernate runs <b>N extra queries</b> (50 more) as you access each patient's lazy appointments = 51 queries!<br><b>Fix:</b> <code>JOIN FETCH</code> in JPQL, <code>@EntityGraph</code>, or DTO projection query.",
+    "tags": ["jpa", "performance", "baseline-gap"],
+    "addedDate": "2026-12-29"
+  },
+  {
+    "id": "fc-14",
+    "deck": "Coach::Security",
+    "front": "Security: Why hash passwords with a salt (BCrypt) instead of encrypting them? And is a JWT payload encrypted?",
+    "back": "<b>BCrypt:</b> One-way (can't decrypt if DB leaks) + random per-user salt (blocks rainbow tables) + intentionally slow (blocks brute force). Login hashes input with stored salt &amp; compares.<br><b>JWT:</b> Payload is <b>Base64Url-encoded (readable by anyone!)</b>, NOT encrypted. Tampering fails because the server verifies the cryptographic <b>Signature</b>.",
+    "tags": ["security", "jwt", "bcrypt", "baseline-gap"],
+    "addedDate": "2026-12-29"
+  },
+  {
+    "id": "fc-15",
+    "deck": "Coach::Testing & Git",
+    "front": "Testing &amp; Git: Why mock <code>PatientRepository</code> in Mockito unit tests? And what is <code>git fetch</code> vs <code>git pull</code>?",
+    "back": "<b>Mockito:</b> Tests <code>PatientService</code> logic in milliseconds without PostgreSQL, stays deterministic, and easily simulates edge cases (e.g., <code>Optional.empty()</code> -&gt; 404).<br><b>git fetch:</b> downloads remote commits without touching your working branch. <b>git pull</b> = <code>fetch</code> + <code>merge</code>.",
+    "tags": ["mockito", "testing", "git", "baseline-gap"],
+    "addedDate": "2026-12-29"
+  }
+]
