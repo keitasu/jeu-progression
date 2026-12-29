@@ -29,8 +29,19 @@ body{min-height:100vh;background:radial-gradient(circle at top,#1c2b24 0%,var(--
 .duel{position:relative;align-self:end;display:flex;gap:56px;align-items:end;padding-bottom:44px;z-index:2}
 .fighter{position:relative;display:flex;flex-direction:column;align-items:center;cursor:pointer;user-select:none}
 .fighter svg{shape-rendering:crispEdges;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35));transform-origin:bottom center;will-change:transform}
-#heros{width:176px;height:200px}
+#heros{width:190px;height:212px}
 #boss{width:224px;height:224px}
+.hero-aura{
+  position:absolute;bottom:14px;width:142px;height:142px;border-radius:50%;
+  background:radial-gradient(circle,rgba(34,211,238,.28) 0%,rgba(16,185,129,.12) 48%,transparent 72%);
+  pointer-events:none;z-index:-1;animation:auraPulse 2.4s ease-in-out infinite;
+}
+.hero-tag{
+  margin-top:6px;font:800 11px/1 Consolas,monospace;letter-spacing:.7px;text-transform:uppercase;
+  background:#182420;color:#67e8f9;border:1px solid #22d3ee;padding:3px 8px;border-radius:999px;
+  box-shadow:0 2px 8px rgba(0,0,0,.4);
+}
+@keyframes auraPulse{0%,100%{transform:scale(.95);opacity:.65}50%{transform:scale(1.12);opacity:1}}
 .shadow{
   width:110px;height:18px;margin-top:-12px;border-radius:50%;
   background:rgba(12,20,14,.55);transform-origin:center;
@@ -236,10 +247,12 @@ ul{list-style:none;padding:0}
  </div>
 
  <div class="duel">
-  <div class="fighter hero-wrap" id="heroWrap" title="Click Hero to leap & strike!">
+  <div class="fighter hero-wrap" id="heroWrap" title="Click Keitasu to leap & strike! (or press Space)">
+   <div class="hero-aura"></div>
    <div class="spark-layer" id="heroSparks"></div>
    <svg id="heros"></svg>
    <div class="shadow"></div>
+   <span class="hero-tag" id="heroRank">KEITASU</span>
   </div>
   <div class="fighter boss-wrap" id="bossWrap" title="Click Boss to strike!">
    <div class="spark-layer" id="bossSparks"></div>
@@ -273,20 +286,81 @@ ul{list-style:none;padding:0}
 <script>
 const E=/*ETAT*/;
 const $=i=>document.getElementById(i),T=(i,t)=>$(i).textContent=t,esc=s=>String(s).replace(/[&<>"]/g,c=>`&#${c.charCodeAt()};`),nb=n=>n.toLocaleString('en-US');
-const C={b:'#3d5f8f',s:'#e8b98a',k:'#1d1814',c:'#8f2f2a',t:'#a87b45',y:'#e0a932',p:'#3b3a4a',o:'#4c321f',w:'#dfe6e6',g:'#9aa5a8',r:'#fff3d6',d:'#96651c',v:'#5c8a4c',V:'#3b5f35',a:'#3fa7b8',A:'#256c7a'};
-const S={heros:["....bbbbb.....","...bbbbbbb....","..bbbsssbb...w","..bbsksksb..ww","..bbsssssb..w.","...bbsssb..ww.","..cccccccc.w..",".ccctttttcsw..",".cc.ttttt.ss..",".ss.tytyt.....","....ttttt.....","....ppppp.....","....pp.pp.....","....pp.pp.....","...ooo.ooo....",".............."],
-cadenas:["....gggggggg....","...gg......gg...","...gg......gg...","...gg......gg...","...gg......gg...",".yyyyyyyyyyyyyy.",".yyyyyyyyyyyyyy.",".yyrryyyyyyrryy.",".yyrkyyyyyykryy.",".yyyyyyyyyyyyyy.",".yyyyyyyyyyyyyy.",".yyykrkrrkrkyyy.",".yyyrkrkkrkryyy.",".dddddddddddddd.","..dd........dd..",".ddd........ddd."],
-ogre:["....vvvvvvvv....","...vvvvvvvvvv...","...vrkvvvvkrv...","...vvvvvvvvvv...","...vvkkkkkkvv...","...vvrkkkkrvv...","..vvvvvvvvvvvv..",".vvttttttttttvv.",".vvtddddddddtvv.",".vvtdttttttdtvv.",".vvtdttttttdtvv.",".vvtddddddddtvv.","...tttttttttt...","...VVV....VVV...","...VVV....VVV...","..VVVV....VVVV.."],
-hydre:["......aaaa......","......kaak......",".aaa..aaaa..aaa.",".kak..arra..kak.",".aaa...aa...aaa.",".ara...aa...ara.","..aa...aa...aa..","..aaa..aa..aaa..","...aaaaaaaaaa...","...aaAAAAAAaa...","..aaaAAAAAAaaa..","..aaaAAAAAAaaa..","..aaaaaaaaaaaa..","...aaaaaaaaaa...","...AA..AA..AA...","..AAA.AAA.AAA..."],
-recruteur:["....kkkkkkkk....","...kkkkkkkkkk...","...kssssssssk...","...skkksskkks...","...skrkkkkrks...","...skkksskkks...","....ssssssss....","....sskkkkss....",".....ssssss.....","..pppprccrpppp..",".pppppprcppppppp",".pp.pppccppp.pp.",".pp.pppccppp.oo.",".ss.pppppppp.oo.","....ppp..ppp....","...kkkk..kkkk..."]};
+const C={
+  b:'#3d5f8f',s:'#e8b98a',k:'#1d1814',c:'#8f2f2a',t:'#a87b45',y:'#e0a932',p:'#3b3a4a',o:'#4c321f',w:'#dfe6e6',g:'#9aa5a8',r:'#fff3d6',d:'#96651c',v:'#5c8a4c',V:'#3b5f35',a:'#3fa7b8',A:'#256c7a',
+  H:'#181412',h:'#2d2521',S:'#d8a172',D:'#b98154',E:'#10b981',e:'#065f46',N:'#1e293b',n:'#334155',C:'#22d3ee',L:'#a5f3fc',W:'#f8fafc',G:'#f5b83c',P:'#1f2430'
+};
+const S={
+  keitasuIdle:[
+    ".....HHHHHH.......",
+    "....HHHHHHHH......",
+    "...HHhhhhhhHH.....",
+    "...HHSSSSSSHH...L.",
+    "...HSWSSWSSSH..CL.",
+    "...HSkSSkSSSH..CL.",
+    "...HSSSSSSSSS..C..",
+    "...HDShhhShDH.CC..",
+    "....HhhhhhhH..G...",
+    "...NNNEEEEENN.G...",
+    "..NNnNEEEEENnNG...",
+    "..NN.NEGGEN.NNS...",
+    "..NS.NEEEEN..SS...",
+    "..SS.NNNNNN.......",
+    ".....PPPPPP.......",
+    ".....PP..PP.......",
+    ".....PP..PP.......",
+    "....PPP..PPP......",
+    "...WWWE..WWWE.....",
+    ".................."
+  ],
+  keitasuJump:[
+    ".............L....",
+    ".....HHHHHH.CL....",
+    "....HHHHHHHHCL....",
+    "...HHhhhhhhHHC....",
+    "...HHSSSSSSHHG....",
+    "...HSWSSWSSSHG....",
+    "...HSkSSkSSSHS....",
+    "...HSSSSSSSSSS....",
+    "...HDShhhShDH.....",
+    "..NNHhhhhhhHNN....",
+    ".NNnNEEEEENnNN....",
+    ".SS..NEGGEN.......",
+    ".....NEEEEN.......",
+    "....PPPPPPPP......",
+    "...PPP....PPP.....",
+    "..WWWE....WWWE....",
+    "..................",
+    "..................",
+    "..................",
+    ".................."
+  ],
+  cadenas:["....gggggggg....","...gg......gg...","...gg......gg...","...gg......gg...","...gg......gg...",".yyyyyyyyyyyyyy.",".yyyyyyyyyyyyyy.",".yyrryyyyyyrryy.",".yyrkyyyyyykryy.",".yyyyyyyyyyyyyy.",".yyyyyyyyyyyyyy.",".yyykrkrrkrkyyy.",".yyyrkrkkrkryyy.",".dddddddddddddd.","..dd........dd..",".ddd........ddd."],
+  ogre:["....vvvvvvvv....","...vvvvvvvvvv...","...vrkvvvvkrv...","...vvvvvvvvvv...","...vvkkkkkkvv...","...vvrkkkkrvv...","..vvvvvvvvvvvv..",".vvttttttttttvv.",".vvtddddddddtvv.",".vvtdttttttdtvv.",".vvtdttttttdtvv.",".vvtddddddddtvv.","...tttttttttt...","...VVV....VVV...","...VVV....VVV...","..VVVV....VVVV.."],
+  hydre:["......aaaa......","......kaak......",".aaa..aaaa..aaa.",".kak..arra..kak.",".aaa...aa...aaa.",".ara...aa...ara.","..aa...aa...aa..","..aaa..aa..aaa..","...aaaaaaaaaa...","...aaAAAAAAaa...","..aaaAAAAAAaaa..","..aaaAAAAAAaaa..","..aaaaaaaaaaaa..","...aaaaaaaaaa...","...AA..AA..AA...","..AAA.AAA.AAA..."],
+  recruteur:["....kkkkkkkk....","...kkkkkkkkkk...","...kssssssssk...","...skkksskkks...","...skrkkkkrks...","...skkksskkks...","....ssssssss....","....sskkkkss....",".....ssssss.....","..pppprccrpppp..",".pppppprcppppppp",".pp.pppccppp.pp.",".pp.pppccppp.oo.",".ss.pppppppp.oo.","....ppp..ppp....","...kkkk..kkkk..."]
+};
 
 // Twinkling stars
 const starCoords=[[8,18],[15,42],[24,14],[33,31],[47,12],[58,28],[67,16],[76,34],[85,19],[92,40],[41,46],[72,10]];
 $('stars').innerHTML=starCoords.map(([x,y],i)=>`<span class="star" style="left:${x}%;top:${y}%;animation-delay:${(i*0.37).toFixed(2)}s"></span>`).join('');
 
 function px(id,m){if(!m)return;let o='';m.forEach((l,y)=>[...l].forEach((c,x)=>{if(C[c])o+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${C[c]}"/>`}));$(id).setAttribute('viewBox',`0 0 ${m[0].length} ${m.length}`);$(id).innerHTML=o}
-px('heros',S.heros);px('boss',S[E.boss.sprite]||S.cadenas);
+px('heros',S.keitasuIdle);px('boss',S[E.boss.sprite]||S.cadenas);
 if(E.boss.battu){$('boss').style.opacity=.3;$('defeatedTag').style.display='block';}
+
+// Dynamic RPG Rank Title for Keitasu
+const RANKS=[[10,'Hireable Champion'],[7,'Senior Contender'],[5,'Full-Stack Knight'],[3,'Bug Slayer'],[2,'Stack Apprentice'],[1,'Code Initiate']];
+const rankTitle=(RANKS.find(([lvl])=>E.niveau>=lvl)||[1,'Code Initiate'])[1];
+T('heroRank',`KEITASU · ${rankTitle}`);
+
+// Sync 2-frame jump pose during idle bounce
+let striking=false;
+setInterval(()=>{
+  if(striking)return;
+  px('heros',S.keitasuJump);
+  setTimeout(()=>{if(!striking)px('heros',S.keitasuIdle);},620);
+},2200);
 
 // Interactive leap & strike animation
 function spawnText(layerId,text,cls){
@@ -298,15 +372,17 @@ function spawnText(layerId,text,cls){
 }
 function triggerStrike(){
   const h=$('heros'),b=$('boss');
+  striking=true;
+  px('heros',S.keitasuJump);
   h.classList.remove('attacking');b.classList.remove('hit-flash');
   void h.offsetWidth;
   h.classList.add('attacking');
-  spawnText('heroSparks','LEVEL '+E.niveau+'!','');
+  spawnText('heroSparks','SLASH!','');
   setTimeout(()=>{
     b.classList.add('hit-flash');
     spawnText('bossSparks',E.boss.battu?'KO!':'-HIT!','hit');
   },180);
-  setTimeout(()=>{h.classList.remove('attacking');b.classList.remove('hit-flash');},650);
+  setTimeout(()=>{h.classList.remove('attacking');b.classList.remove('hit-flash');px('heros',S.keitasuIdle);striking=false;},650);
 }
 $('strikeBtn').addEventListener('click',triggerStrike);
 $('heroWrap').addEventListener('click',triggerStrike);
