@@ -3,9 +3,26 @@
 :root{
   --bg:#0f1714;--parch:#f4e6c6;--parch2:#ead6aa;--ink:#2a1e14;--muted:#6d593e;
   --gold:#e2a830;--gold2:#ffd978;--red:#c93b2b;--red2:#ff6d5e;--green:#3f8f47;--border:#b98a3e;
+  --card-line:#cdb886;--card-hover:rgba(255,255,255,.35);--radar-label:#2a1e14;--radar-sub:#5a452d;
+}
+body[data-theme="dark"]{
+  --bg:#0a0f14;--parch:#18212b;--parch2:#131a22;--ink:#e8eef5;--muted:#93a4b7;
+  --border:#c99634;--card-line:#283645;--card-hover:rgba(255,255,255,.06);--radar-label:#e8eef5;--radar-sub:#93a4b7;
+}
+body[data-theme="cyber"]{
+  --bg:#070b14;--parch:#0f172a;--parch2:#0b1120;--ink:#e2f8ff;--muted:#7dd3fc;
+  --gold:#22d3ee;--gold2:#67e8f9;--border:#0ea5e9;--card-line:#1e3a5f;--card-hover:rgba(34,211,238,.09);--radar-label:#e2f8ff;--radar-sub:#67e8f9;
 }
 *{box-sizing:border-box;margin:0}
-body{min-height:100vh;background:radial-gradient(circle at top,#1c2b24 0%,var(--bg) 65%);color:var(--ink);font:16px/1.4 "Palatino Linotype",Constantia,Georgia,serif}
+body{min-height:100vh;background:radial-gradient(circle at top,#1c2b24 0%,var(--bg) 65%);color:var(--ink);font:16px/1.4 "Palatino Linotype",Constantia,Georgia,serif;transition:background .25s,color .25s}
+body[data-theme="dark"] .p,body[data-theme="cyber"] .p{border-color:#0b1016;box-shadow:0 0 0 2px var(--border),0 12px 28px rgba(0,0,0,.55)}
+body[data-theme="dark"] .q:before,body[data-theme="cyber"] .q:before{background:#0b1016;border-color:var(--border)}
+body[data-theme="dark"] .gain,body[data-theme="cyber"] .gain{background:#0b1016;color:#e8eef5}
+body[data-theme="dark"] .pill-mini,body[data-theme="cyber"] .pill-mini,body[data-theme="dark"] .xp-tag,body[data-theme="cyber"] .xp-tag{background:#0b1016;color:var(--gold2);border:1px solid var(--border)}
+body[data-theme="dark"] .b,body[data-theme="cyber"] .b{background:#070b10;border:1px solid var(--card-line)}
+body[data-theme="dark"] .chip,body[data-theme="cyber"] .chip{background:rgba(255,255,255,.07);border-color:var(--card-line);color:var(--ink)}
+body[data-theme="cyber"] .scene{background:linear-gradient(180deg,#050816 0%,#0f1d38 48%,#1e293b 78%,#164e63 95%);border-bottom-color:#0ea5e9}
+body[data-theme="cyber"] .sol{background:repeating-linear-gradient(90deg,#0f172a 0 24px,#13203b 24px 48px);border-top-color:#22d3ee;box-shadow:inset 0 4px 0 #0891b2}
 
 /* ===== RPG ARENA HEADER ===== */
 .scene{
@@ -57,15 +74,38 @@ body{min-height:100vh;background:radial-gradient(circle at top,#1c2b24 0%,var(--
 .float-dmg.hit{color:#ff6d5e}
 .arena-ctl{
   position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:4;
-  display:flex;gap:10px;align-items:center;
+  display:flex;flex-wrap:wrap;justify-content:center;gap:8px;align-items:center;
 }
 .arena-btn{
-  cursor:pointer;background:#2a1e14;color:#ffd978;border:2px solid var(--gold);
-  padding:5px 14px;font:700 13px/1.2 Consolas,monospace;letter-spacing:.5px;text-transform:uppercase;
-  box-shadow:0 3px 0 #140e09;transition:transform .1s,background .15s;
+  cursor:pointer;background:#1e1610;color:#ffd978;border:2px solid var(--gold);
+  padding:5px 12px;font:700 12px/1.2 Consolas,monospace;letter-spacing:.5px;text-transform:uppercase;
+  box-shadow:0 3px 0 #0d0906;transition:transform .1s,background .15s;border-radius:3px;
 }
-.arena-btn:hover{background:#3d2b1c}
-.arena-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #140e09}
+.arena-btn:hover{background:#332418}
+.arena-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #0d0906}
+.combo-badge{
+  position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:5;
+  font:900 15px/1 Consolas,monospace;padding:5px 14px;border-radius:999px;
+  background:#2a1e14;color:#ffd978;border:2px solid #e2a830;letter-spacing:1px;
+  box-shadow:0 4px 14px rgba(0,0,0,.45);opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;
+}
+.combo-badge.show{opacity:1;transform:translateX(-50%) scale(1.06)}
+.combo-badge.crit{background:#7f1d1d;color:#fef08a;border-color:#facc15}
+.px-spark{
+  position:absolute;left:50%;top:45%;width:8px;height:8px;pointer-events:none;
+  animation:sparkFly .65s cubic-bezier(.15,.7,.25,1) forwards;
+}
+.scene.shake{animation:arenaShake .28s ease-in-out}
+@keyframes sparkFly{
+  0%{opacity:1;transform:translate(0,0) scale(1.1)}
+  100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)}
+}
+@keyframes arenaShake{
+  0%,100%{transform:translate(0,0)}
+  25%{transform:translate(-5px,3px)}
+  50%{transform:translate(5px,-3px)}
+  75%{transform:translate(-3px,2px)}
+}
 .defeated-tag{
   position:absolute;top:42%;left:50%;transform:translate(-50%,-50%) rotate(-10deg);
   background:#2a1e14;color:#ffd978;border:3px solid var(--gold);padding:4px 12px;
@@ -116,10 +156,10 @@ h1,h2{font-size:24px;line-height:1.15;letter-spacing:.2px}
 #radar{width:100%;max-width:410px;margin:auto;display:block}
 ul{list-style:none;padding:0}
 .q{
-  padding:9px 8px 9px 36px;position:relative;border-bottom:1px solid #cdb886;
+  padding:9px 8px 9px 36px;position:relative;border-bottom:1px solid var(--card-line);
   display:flex;justify-content:space-between;align-items:center;gap:12px;border-radius:3px;transition:background .15s;
 }
-.q:hover{background:rgba(255,255,255,.35)}
+.q:hover{background:var(--card-hover)}
 .q:before{
   content:"";position:absolute;left:6px;top:50%;transform:translateY(-50%);
   width:18px;height:18px;border:3px solid var(--ink);background:#fff7e3;
@@ -129,8 +169,10 @@ ul{list-style:none;padding:0}
 .q-main{display:flex;flex-direction:column;gap:3px}
 .dom-tag{
   display:inline-block;width:fit-content;font:700 11px/1 Consolas,monospace;
-  padding:2px 6px;border-radius:3px;background:rgba(42,30,20,.12);color:var(--ink);text-transform:uppercase;
+  padding:2px 7px;border-radius:3px;color:#fff;text-transform:uppercase;letter-spacing:.3px;
 }
+.dom-spring{background:#15803d}.dom-angular{background:#be123c}.dom-sql{background:#1d4ed8}
+.dom-sec{background:#7e22ce}.dom-ops{background:#b45309}.dom-career{background:#0f766e}.dom-gen{background:#475569}
 .xp-tag{
   font:800 13px/1 Consolas,monospace;background:var(--ink);color:var(--gold2);
   padding:4px 8px;border-radius:3px;white-space:nowrap;
@@ -271,8 +313,11 @@ ul{list-style:none;padding:0}
   </div>
  </div>
 
+ <div class="combo-badge" id="comboBadge">COMBO x1</div>
  <div class="arena-ctl">
-  <button class="arena-btn" id="strikeBtn" type="button">⚔ Leap &amp; Strike</button>
+  <button class="arena-btn" id="strikeBtn" type="button">⚔ Leap &amp; Strike [Space]</button>
+  <button class="arena-btn" id="sfxBtn" type="button">🔊 SFX: ON</button>
+  <button class="arena-btn" id="themeBtn" type="button">🎨 Theme: Parchment</button>
  </div>
  <div id="nouveau" hidden></div>
 </header>
@@ -362,7 +407,71 @@ setInterval(()=>{
   setTimeout(()=>{if(!striking)px('heros',S.keitasuIdle);},620);
 },2200);
 
-// Interactive leap & strike animation
+// Zero-dependency 8-bit Web Audio chiptune synthesizer
+let sfxOn=true,audioCtx=null;
+try{sfxOn=localStorage.getItem('jeu_sfx')!=='off';}catch{}
+function updateSfxBtn(){T('sfxBtn',sfxOn?'🔊 SFX: ON':'🔇 SFX: OFF');}
+updateSfxBtn();
+function beep(freq,dur,type='square',vol=0.06,slideTo=null,delay=0){
+  if(!sfxOn)return;
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended')audioCtx.resume();
+    const t0=audioCtx.currentTime+delay;
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type=type;o.frequency.setValueAtTime(freq,t0);
+    if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t0+dur);
+    g.gain.setValueAtTime(vol,t0);
+    g.gain.exponentialRampToValueAtTime(0.001,t0+dur);
+    o.connect(g);g.connect(audioCtx.destination);
+    o.start(t0);o.stop(t0+dur);
+  }catch{}
+}
+$('sfxBtn').addEventListener('click',()=>{
+  sfxOn=!sfxOn;
+  try{localStorage.setItem('jeu_sfx',sfxOn?'on':'off');}catch{}
+  updateSfxBtn();
+  if(sfxOn)beep(520,0.09,'square',0.05,780);
+});
+
+// 3-way RPG Theme Switcher
+const THEMES=[['parchment','Parchment'],['dark','Dungeon Dark'],['cyber','Cyber Coder']];
+let themeIdx=0;
+try{
+  const savedT=localStorage.getItem('jeu_theme');
+  const found=THEMES.findIndex(([id])=>id===savedT);
+  if(found>=0)themeIdx=found;
+}catch{}
+function applyTheme(){
+  const [id,label]=THEMES[themeIdx];
+  document.body.setAttribute('data-theme',id);
+  T('themeBtn','🎨 Theme: '+label);
+  try{localStorage.setItem('jeu_theme',id);}catch{}
+}
+applyTheme();
+$('themeBtn').addEventListener('click',()=>{
+  themeIdx=(themeIdx+1)%THEMES.length;
+  applyTheme();
+  renderRadar();
+  beep(440+themeIdx*120,0.08,'triangle',0.05);
+});
+
+// Pixel burst particles & combo combat
+let combo=0,comboTimer=null;
+function spawnSparks(layerId,count,isCrit){
+  const palette=isCrit?['#facc15','#fef08a','#22d3ee','#ff6d5e']:['#22d3ee','#ffd978','#ff6d5e','#10b981'];
+  for(let i=0;i<count;i++){
+    const sp=document.createElement('div');
+    sp.className='px-spark';
+    const angle=(Math.PI*2*i)/count+(Math.random()-.5)*.4;
+    const dist=(isCrit?75:48)+Math.random()*38;
+    sp.style.setProperty('--dx',Math.round(Math.cos(angle)*dist)+'px');
+    sp.style.setProperty('--dy',Math.round(Math.sin(angle)*dist)+'px');
+    sp.style.background=palette[i%palette.length];
+    $(layerId).appendChild(sp);
+    setTimeout(()=>sp.remove(),700);
+  }
+}
 function spawnText(layerId,text,cls){
   const el=document.createElement('div');
   el.className='float-dmg'+(cls?' '+cls:'');
@@ -371,22 +480,41 @@ function spawnText(layerId,text,cls){
   setTimeout(()=>el.remove(),900);
 }
 function triggerStrike(){
-  const h=$('heros'),b=$('boss');
+  const h=$('heros'),b=$('boss'),scene=document.querySelector('.scene'),cb=$('comboBadge');
+  combo++;
+  const isCrit=combo%5===0;
+  clearTimeout(comboTimer);
+  cb.textContent=isCrit?`⚡ ${combo}x CRITICAL COMBO!`:`🔥 COMBO x${combo}`;
+  cb.className='combo-badge show'+(isCrit?' crit':'');
+  comboTimer=setTimeout(()=>{combo=0;cb.className='combo-badge';},3200);
+
   striking=true;
   px('heros',S.keitasuJump);
-  h.classList.remove('attacking');b.classList.remove('hit-flash');
+  h.classList.remove('attacking');b.classList.remove('hit-flash');scene.classList.remove('shake');
   void h.offsetWidth;
   h.classList.add('attacking');
-  spawnText('heroSparks','SLASH!','');
+  beep(240,0.11,'square',0.05,580,0);
+  spawnText('heroSparks',isCrit?'⚡ CRIT LEAP!':'SLASH!','');
   setTimeout(()=>{
     b.classList.add('hit-flash');
-    spawnText('bossSparks',E.boss.battu?'KO!':'-HIT!','hit');
+    if(isCrit){
+      scene.classList.add('shake');
+      beep(660,0.08,'square',0.07,880,0);
+      beep(880,0.14,'square',0.07,1180,0.07);
+    }else{
+      beep(150,0.12,'sawtooth',0.06,65,0);
+    }
+    spawnSparks('bossSparks',isCrit?14:9,isCrit);
+    spawnText('bossSparks',E.boss.battu?'KO!':isCrit?'-25 CRIT!':'-10 HIT!','hit');
   },180);
-  setTimeout(()=>{h.classList.remove('attacking');b.classList.remove('hit-flash');px('heros',S.keitasuIdle);striking=false;},650);
+  setTimeout(()=>{h.classList.remove('attacking');b.classList.remove('hit-flash');scene.classList.remove('shake');px('heros',S.keitasuIdle);striking=false;},650);
 }
 $('strikeBtn').addEventListener('click',triggerStrike);
 $('heroWrap').addEventListener('click',triggerStrike);
 $('bossWrap').addEventListener('click',triggerStrike);
+window.addEventListener('keydown',(ev)=>{
+  if(ev.code==='Space'&&ev.target===document.body){ev.preventDefault();triggerStrike();}
+});
 
 // Player & Boss HUD
 T('joueur',E.joueur);T('niv','LVL '+E.niveau);
@@ -403,11 +531,21 @@ T('questProgress',`Quests cleared: ${doneQ} / ${E.quetes.length}`);
 T('tq','Week '+E.boss.n+' Quests');
 T('qRatio',`${doneQ}/${E.quetes.length}`);
 
+function domCls(d){
+  const s=String(d||'').toLowerCase();
+  if(s.includes('spring'))return'dom-spring';
+  if(s.includes('angular'))return'dom-angular';
+  if(s.includes('sql')||s.includes('jpa'))return'dom-sql';
+  if(s.includes('sec'))return'dom-sec';
+  if(s.includes('test')||s.includes('devops'))return'dom-ops';
+  if(s.includes('career')||s.includes('pitch'))return'dom-career';
+  return'dom-gen';
+}
 $('quetes').innerHTML=E.quetes.map(q=>`
   <li class="q ${q.faite?'ok':''}">
     <div class="q-main">
       <span>${esc(q.texte)}</span>
-      <span class="dom-tag">${esc(q.domaine||'General')}</span>
+      <span class="dom-tag ${domCls(q.domaine)}">${esc(q.domaine||'General')}</span>
     </div>
     <b class="xp-tag">${q.faite?'DONE':'+'+q.xp+' XP'}</b>
   </li>`).join('');
@@ -430,21 +568,27 @@ $('gains').innerHTML=E.derniers.length
   ? `<b>Recent XP Log</b>${E.derniers.map(g=>`<div class="lig"><span>${esc(g.texte)}</span><b>+${g.xp} XP</b></div>`).join('')}`
   : '<b>Journey started</b><br>Complete your first quest or check-in to earn XP.';
 
-// Radar chart (dynamic N-axis with vertex dots & spokes)
-const N=Math.max(3,E.domaines.length);
-const avg=(E.domaines.reduce((s,d)=>s+d.valeur,0)/N).toFixed(1);
-T('avgLv','AVG LV '+avg);
-const P=(i,r)=>{const a=-Math.PI/2+i*(2*Math.PI/N);return[195+r*Math.cos(a),156+r*Math.sin(a)]},poly=f=>E.domaines.map((d,i)=>P(i,f(d)).join()).join(' ');
-const max=Math.max(5,...E.domaines.map(d=>Math.ceil(d.valeur)));
-$('radar').setAttribute('aria-label',E.domaines.map(d=>`${d.nom} level ${d.niveau}`).join(', '));
-const spokes=E.domaines.map((_,i)=>{const p=P(i,110);return`<line x1="195" y1="156" x2="${p[0]}" y2="${p[1]}" stroke="#cbb37b" stroke-width="1"/>`}).join('');
-const dots=E.domaines.map((d,i)=>{const p=P(i,d.valeur*110/max);return`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="#2f6a2c" stroke="#f4e6c6" stroke-width="1.5"/>`}).join('');
-$('radar').innerHTML=
-  Array.from({length:max},(_,n)=>`<polygon points="${poly(()=>(n+1)*110/max)}" fill="${n%2?'rgba(185,138,62,.06)':'none'}" stroke="#b9a16a"/>`).join('')+
-  spokes+
-  `<polygon points="${poly(d=>d.valeur*110/max)}" fill="#4f8a4a88" stroke="#2f6a2c" stroke-width="3"/>`+
-  dots+
-  E.domaines.map((d,i)=>{const p=P(i,122),a=Math.abs(p[0]-195)<8?'middle':p[0]>195?'start':'end',y=p[1]+(p[1]<60?-12:p[1]>250?12:-4);return`<text text-anchor="${a}" fill="#2a1e14" font-size="13.5"><tspan x="${p[0]}" y="${y}" font-weight="bold">${esc(d.nom)}</tspan><tspan x="${p[0]}" y="${y+16}" fill="#5a452d">Lv. ${d.niveau}</tspan></text>`}).join('');
+// Radar chart (dynamic N-axis with theme-aware labels, vertex dots & spokes)
+function renderRadar(){
+  const cs=getComputedStyle(document.body);
+  const cLabel=cs.getPropertyValue('--radar-label').trim()||'#2a1e14';
+  const cSub=cs.getPropertyValue('--radar-sub').trim()||'#5a452d';
+  const N=Math.max(3,E.domaines.length);
+  const avg=(E.domaines.reduce((s,d)=>s+d.valeur,0)/N).toFixed(1);
+  T('avgLv','AVG LV '+avg);
+  const P=(i,r)=>{const a=-Math.PI/2+i*(2*Math.PI/N);return[195+r*Math.cos(a),156+r*Math.sin(a)]},poly=f=>E.domaines.map((d,i)=>P(i,f(d)).join()).join(' ');
+  const max=Math.max(5,...E.domaines.map(d=>Math.ceil(d.valeur)));
+  $('radar').setAttribute('aria-label',E.domaines.map(d=>`${d.nom} level ${d.niveau}`).join(', '));
+  const spokes=E.domaines.map((_,i)=>{const p=P(i,110);return`<line x1="195" y1="156" x2="${p[0]}" y2="${p[1]}" stroke="#cbb37b" stroke-opacity=".55" stroke-width="1"/>`}).join('');
+  const dots=E.domaines.map((d,i)=>{const p=P(i,d.valeur*110/max);return`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="#10b981" stroke="#f4e6c6" stroke-width="1.5"/>`}).join('');
+  $('radar').innerHTML=
+    Array.from({length:max},(_,n)=>`<polygon points="${poly(()=>(n+1)*110/max)}" fill="${n%2?'rgba(185,138,62,.07)':'none'}" stroke="#b9a16a" stroke-opacity=".7"/>`).join('')+
+    spokes+
+    `<polygon points="${poly(d=>d.valeur*110/max)}" fill="#10b98166" stroke="#10b981" stroke-width="3"/>`+
+    dots+
+    E.domaines.map((d,i)=>{const p=P(i,122),a=Math.abs(p[0]-195)<8?'middle':p[0]>195?'start':'end',y=p[1]+(p[1]<60?-12:p[1]>250?12:-4);return`<text text-anchor="${a}" fill="${cLabel}" font-size="13.5"><tspan x="${p[0]}" y="${y}" font-weight="bold">${esc(d.nom)}</tspan><tspan x="${p[0]}" y="${y+16}" fill="${cSub}">Lv. ${d.niveau}</tspan></text>`}).join('');
+}
+renderRadar();
 
 // XP gain toast
 let avant=null;try{avant=JSON.parse(localStorage.getItem('jeu_abderrahim'))}catch{}
