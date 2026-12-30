@@ -1,5 +1,5 @@
-import { useState, type CSSProperties } from "react";
-import { Flame, Moon, Shield, Sun, Swords, Zap } from "lucide-react";
+import { useEffect, useState, type CSSProperties } from "react";
+import { Flame, Lock, Moon, Shield, Sparkles, Sun, Swords, Trophy, Zap } from "lucide-react";
 import {
   bossSpritePath,
   getHeroTier,
@@ -16,6 +16,12 @@ import {
   rarityStyle,
   type GearSlot,
 } from "../gear";
+import {
+  CAMP_TROPHIES,
+  HERO_AURAS,
+  HERO_TITLES,
+  PixelTrophyIcon,
+} from "../cosmetics";
 
 const AMBIENT_MOTES = [
   { left: "14%", bottom: "26%", size: 5, dur: "6.5s", delay: "0s" },
@@ -39,6 +45,42 @@ export function ArenaStage({ state, night, onToggleNight }: ArenaStageProps) {
   const [bossHit, setBossHit] = useState(false);
   const [popKey, setPopKey] = useState(0);
   const [viewMode, setViewMode] = useState<"mini" | "major">("mini");
+  const [selectedAuraId, setSelectedAuraId] = useState<string>(() => {
+    try {
+      return localStorage.getItem("keitasu_rpg_aura") || "mist";
+    } catch {
+      return "mist";
+    }
+  });
+  const [selectedTitleId, setSelectedTitleId] = useState<string>(() => {
+    try {
+      return localStorage.getItem("keitasu_rpg_title") || "initiate";
+    } catch {
+      return "initiate";
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("keitasu_rpg_aura", selectedAuraId);
+      localStorage.setItem("keitasu_rpg_title", selectedTitleId);
+    } catch {
+      /* ignore */
+    }
+  }, [selectedAuraId, selectedTitleId]);
+
+  const activeAura =
+    HERO_AURAS.find((a) => a.id === selectedAuraId && a.isUnlocked(state)) ?? HERO_AURAS[0];
+  const unlockedTitles = HERO_TITLES.filter((t) => t.isUnlocked(state));
+  const activeTitle =
+    unlockedTitles.find((t) => t.id === selectedTitleId) ?? unlockedTitles[0] ?? HERO_TITLES[0];
+  const nextLockedTitle = HERO_TITLES.find((t) => !t.isUnlocked(state)) ?? null;
+  const cycleTitle = () => {
+    if (unlockedTitles.length <= 1) return;
+    const idx = unlockedTitles.findIndex((t) => t.id === activeTitle.id);
+    const next = unlockedTitles[(idx + 1) % unlockedTitles.length];
+    setSelectedTitleId(next.id);
+  };
 
   const activeMini = state.activeMiniBoss;
   const showingMini = Boolean(activeMini && viewMode === "mini");
@@ -246,126 +288,210 @@ export function ArenaStage({ state, night, onToggleNight }: ArenaStageProps) {
 
             {nextTier && (
               <div className={`mt-1.5 text-[10px] opacity-80 ${night ? "text-amber-200" : "text-amber-950"}`}>
-                Major Evolution: <strong>{xpToNextTier} XP</strong> → Tier {nextTier.tier} ({nextTier.title})
+                Next Class: <strong>{xpToNextTier} XP</strong> → Tier {nextTier.tier} ({nextTier.title})
               </div>
             )}
+
+            {/* Unlockable Hero Aura Selector */}
+            <div className="mt-2 border-t border-[#b88a4a]/35 pt-2">
+              <div className="flex items-center justify-between font-retro text-[9px] font-bold uppercase opacity-75">
+                <span className="inline-flex items-center gap-1">
+                  <Sparkles className="h-3 w-3 text-amber-500" />
+                  Aura: {activeAura.name}
+                </span>
+                <span>
+                  {HERO_AURAS.filter((a) => a.isUnlocked(state)).length}/{HERO_AURAS.length}
+                </span>
+              </div>
+              <div className="mt-1.5 flex items-center gap-1.5">
+                {HERO_AURAS.map((aura) => {
+                  const unlocked = aura.isUnlocked(state);
+                  const equippedAura = activeAura.id === aura.id;
+                  return (
+                    <button
+                      key={aura.id}
+                      type="button"
+                      disabled={!unlocked}
+                      onClick={() => unlocked && setSelectedAuraId(aura.id)}
+                      title={
+                        unlocked
+                          ? `Equip ${aura.name} (${aura.unlockLabel})`
+                          : `Locked: ${aura.name} — Unlock at ${aura.unlockLabel}`
+                      }
+                      className={`relative flex h-6 w-6 items-center justify-center rounded-full border-2 transition-transform ${
+                        equippedAura
+                          ? "scale-110 border-amber-300 ring-2 ring-amber-400/70"
+                          : unlocked
+                            ? "border-[#4a2511] hover:scale-110"
+                            : "cursor-not-allowed border-[#4a2511]/50 opacity-45"
+                      }`}
+                      style={{ backgroundColor: aura.ringColor }}
+                    >
+                      {!unlocked && <Lock className="h-3 w-3 text-[#2d1a0d]" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Center: Hero vs Boss Pixel Clearing */}
-        <div className="relative flex min-h-[220px] items-end justify-center gap-8 sm:gap-16 pb-2 pt-6">
-          {/* Hero Sprite (interactive preview lunge on click) */}
-          <button
-            type="button"
-            onClick={triggerPreviewStrike}
-            title="Click Keitasu to preview your next attack!"
-            className="group relative flex flex-col items-center focus:outline-none"
-          >
-            {/* Subtle Tier-Colored Aura Glow */}
-            <div
-              className="hero-aura-ring pointer-events-none absolute bottom-8 h-28 w-28 rounded-full blur-md"
-              style={{
-                background: `radial-gradient(circle, ${tier.accent}66 0%, transparent 72%)`,
-              }}
-            />
-            <img
-              src={tier.sprite}
-              alt={`${state.joueur} — ${tier.title}`}
-              className={`pixelated sprite-breathe-hero relative z-10 h-36 w-36 sm:h-40 sm:w-40 object-contain drop-shadow-[0_6px_0_rgba(0,0,0,0.4)] select-none transition-transform group-hover:scale-105 ${
-                lunging ? "hero-lunge" : ""
-              }`}
-            />
-            <div className="shadow-hero -mt-3 h-4 w-24 rounded-full bg-black/50" />
-            <span className="mt-1.5 rounded border-2 border-[#4a2511] bg-[#2d1a0d]/90 px-2.5 py-0.5 font-retro text-[10px] font-bold uppercase tracking-wider text-emerald-300">
-              {state.joueur}
-            </span>
-          </button>
-
-          {/* Center VS Emblem (also triggers lunge preview) */}
-          <div className="mb-14 hidden sm:flex flex-col items-center">
+        {/* Center: Hero vs Boss Pixel Clearing + Unlockable Camp Trophies */}
+        <div className="relative flex flex-col items-center justify-end pb-1 pt-6">
+          <div className="relative flex min-h-[210px] items-end justify-center gap-8 sm:gap-16">
+            {/* Hero Sprite (interactive preview lunge on click) */}
             <button
               type="button"
               onClick={triggerPreviewStrike}
-              title="Preview Hero Strike"
-              className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-amber-400 bg-[#2d1a0d]/90 text-amber-300 shadow-lg transition-transform hover:scale-110 active:scale-95"
+              title="Click Keitasu to preview your next attack!"
+              className="group relative flex flex-col items-center focus:outline-none"
             >
-              <Swords className="h-5 w-5" />
+              {/* Equipped Hero Aura Glow */}
+              <div
+                className="hero-aura-ring pointer-events-none absolute bottom-8 h-32 w-32 rounded-full blur-md"
+                style={{
+                  background: `radial-gradient(circle, ${activeAura.color} 0%, transparent 72%)`,
+                }}
+              />
+              <img
+                src={tier.sprite}
+                alt={`${state.joueur} — ${tier.title}`}
+                className={`pixelated sprite-breathe-hero relative z-10 h-36 w-36 sm:h-40 sm:w-40 object-contain drop-shadow-[0_6px_0_rgba(0,0,0,0.4)] select-none transition-transform group-hover:scale-105 ${
+                  lunging ? "hero-lunge" : ""
+                }`}
+              />
+              <div className="shadow-hero -mt-3 h-4 w-24 rounded-full bg-black/50" />
+              <span className="mt-1.5 rounded border-2 border-[#4a2511] bg-[#2d1a0d]/90 px-2.5 py-0.5 font-retro text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                {state.joueur}
+              </span>
+            </button>
+
+            {/* Center VS Emblem (also triggers lunge preview) */}
+            <div className="mb-14 hidden sm:flex flex-col items-center">
+              <button
+                type="button"
+                onClick={triggerPreviewStrike}
+                title="Preview Hero Strike"
+                className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-amber-400 bg-[#2d1a0d]/90 text-amber-300 shadow-lg transition-transform hover:scale-110 active:scale-95"
+              >
+                <Swords className="h-5 w-5" />
+              </button>
+            </div>
+
+            {/* Boss / Active Mini-Boss Sprite */}
+            <button
+              type="button"
+              onClick={triggerPreviewStrike}
+              title={`Click ${targetName} to preview next quest hit`}
+              className="group relative flex flex-col items-center focus:outline-none"
+            >
+              {/* Ominous Ground Glow */}
+              {!targetDefeated && (
+                <div
+                  className="hero-aura-ring pointer-events-none absolute bottom-7 h-28 w-32 rounded-full blur-md"
+                  style={{
+                    background: showingMini
+                      ? "radial-gradient(circle, rgba(245, 158, 11, 0.42) 0%, transparent 72%)"
+                      : "radial-gradient(circle, rgba(225, 29, 72, 0.35) 0%, transparent 72%)",
+                  }}
+                />
+              )}
+
+              {/* Slash Flash & Floating Next-Hit Preview */}
+              {bossHit && (
+                <>
+                  <svg
+                    key={`slash-${popKey}`}
+                    viewBox="0 0 64 64"
+                    className="slash-arc pointer-events-none absolute -left-4 top-6 z-20 h-28 w-28"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M8 52 Q28 24 56 8"
+                      fill="none"
+                      stroke="#67e8f9"
+                      strokeWidth="6"
+                      strokeLinecap="square"
+                    />
+                    <path
+                      d="M12 50 Q30 26 52 12"
+                      fill="none"
+                      stroke="#fef08a"
+                      strokeWidth="2.5"
+                      strokeLinecap="square"
+                    />
+                  </svg>
+                  <span
+                    key={`pop-${popKey}`}
+                    className="float-pop pointer-events-none absolute left-1/2 top-2 z-20 whitespace-nowrap font-pixel text-sm text-amber-300 drop-shadow-[0_3px_0_#2d1a0d]"
+                  >
+                    {targetDefeated ? "CLEARED!" : nextHitDmg}
+                  </span>
+                </>
+              )}
+
+              <img
+                src={bossSpritePath(targetSprite)}
+                alt={targetName}
+                className={`pixelated sprite-breathe-boss relative z-10 object-contain drop-shadow-[0_6px_0_rgba(0,0,0,0.45)] select-none ${
+                  showingMini ? "h-32 w-32 sm:h-36 sm:w-36" : "h-40 w-40 sm:h-44 sm:w-44"
+                } ${targetDefeated ? "opacity-35 grayscale" : ""} ${bossHit ? "boss-recoil" : ""}`}
+              />
+              {targetDefeated && (
+                <span className="absolute top-12 z-20 -rotate-12 rounded border-2 border-amber-300 bg-[#2d1a0d] px-2.5 py-1 font-pixel text-[10px] text-amber-300 shadow-lg">
+                  DEFEATED
+                </span>
+              )}
+              <div className="shadow-boss -mt-3 h-4 w-28 rounded-full bg-black/55" />
+              <span
+                className={`mt-1.5 rounded border-2 border-[#4a2511] bg-[#2d1a0d]/90 px-2.5 py-0.5 font-retro text-[10px] font-bold uppercase tracking-wider ${
+                  showingMini ? "text-amber-300" : "text-rose-300"
+                }`}
+              >
+                {showingMini ? `MINI-BOSS · ${targetName}` : targetName}
+              </span>
             </button>
           </div>
 
-          {/* Boss / Active Mini-Boss Sprite */}
-          <button
-            type="button"
-            onClick={triggerPreviewStrike}
-            title={`Click ${targetName} to preview next quest hit`}
-            className="group relative flex flex-col items-center focus:outline-none"
-          >
-            {/* Ominous Ground Glow */}
-            {!targetDefeated && (
-              <div
-                className="hero-aura-ring pointer-events-none absolute bottom-7 h-28 w-32 rounded-full blur-md"
-                style={{
-                  background: showingMini
-                    ? "radial-gradient(circle, rgba(245, 158, 11, 0.42) 0%, transparent 72%)"
-                    : "radial-gradient(circle, rgba(225, 29, 72, 0.35) 0%, transparent 72%)",
-                }}
-              />
-            )}
-
-            {/* Slash Flash & Floating Next-Hit Preview */}
-            {bossHit && (
-              <>
-                <svg
-                  key={`slash-${popKey}`}
-                  viewBox="0 0 64 64"
-                  className="slash-arc pointer-events-none absolute -left-4 top-6 z-20 h-28 w-28"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M8 52 Q28 24 56 8"
-                    fill="none"
-                    stroke="#67e8f9"
-                    strokeWidth="6"
-                    strokeLinecap="square"
-                  />
-                  <path
-                    d="M12 50 Q30 26 52 12"
-                    fill="none"
-                    stroke="#fef08a"
-                    strokeWidth="2.5"
-                    strokeLinecap="square"
-                  />
-                </svg>
-                <span
-                  key={`pop-${popKey}`}
-                  className="float-pop pointer-events-none absolute left-1/2 top-2 z-20 whitespace-nowrap font-pixel text-sm text-amber-300 drop-shadow-[0_3px_0_#2d1a0d]"
-                >
-                  {targetDefeated ? "CLEARED!" : nextHitDmg}
-                </span>
-              </>
-            )}
-
-            <img
-              src={bossSpritePath(targetSprite)}
-              alt={targetName}
-              className={`pixelated sprite-breathe-boss relative z-10 object-contain drop-shadow-[0_6px_0_rgba(0,0,0,0.45)] select-none ${
-                showingMini ? "h-32 w-32 sm:h-36 sm:w-36" : "h-40 w-40 sm:h-44 sm:w-44"
-              } ${targetDefeated ? "opacity-35 grayscale" : ""} ${bossHit ? "boss-recoil" : ""}`}
-            />
-            {targetDefeated && (
-              <span className="absolute top-12 z-20 -rotate-12 rounded border-2 border-amber-300 bg-[#2d1a0d] px-2.5 py-1 font-pixel text-[10px] text-amber-300 shadow-lg">
-                DEFEATED
-              </span>
-            )}
-            <div className="shadow-boss -mt-3 h-4 w-28 rounded-full bg-black/55" />
-            <span
-              className={`mt-1.5 rounded border-2 border-[#4a2511] bg-[#2d1a0d]/90 px-2.5 py-0.5 font-retro text-[10px] font-bold uppercase tracking-wider ${
-                showingMini ? "text-amber-300" : "text-rose-300"
-              }`}
+          {/* Clearing Camp Trophies & Equipped Guild Title Strip */}
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-2 rounded border-2 border-[#4a2511] bg-[#24150c]/85 px-3 py-1.5 shadow-lg">
+            <button
+              type="button"
+              onClick={cycleTitle}
+              title={
+                unlockedTitles.length > 1
+                  ? `Click to switch title (${unlockedTitles.length}/${HERO_TITLES.length} unlocked)`
+                  : nextLockedTitle
+                    ? `Next Title: "${nextLockedTitle.label}" unlocks at ${nextLockedTitle.unlockLabel}`
+                    : "All titles unlocked!"
+              }
+              className="inline-flex items-center gap-1.5 rounded border border-amber-400/50 bg-[#2d1a0d] px-2 py-0.5 font-retro text-[10px] font-bold uppercase text-amber-300 hover:bg-[#3a2417]"
             >
-              {showingMini ? `MINI-BOSS · ${targetName}` : targetName}
-            </span>
-          </button>
+              <Trophy className="h-3 w-3 text-amber-400" />
+              {activeTitle.label}
+            </button>
+
+            <div className="h-4 w-px bg-[#8b5426]/50" aria-hidden="true" />
+
+            <div className="flex items-center gap-1.5">
+              {CAMP_TROPHIES.map((tr) => {
+                const unlocked = tr.isUnlocked(state);
+                return (
+                  <div
+                    key={tr.id}
+                    title={unlocked ? `${tr.name} — Unlocked!` : `Locked Camp Trophy: ${tr.name} (${tr.unlockLabel})`}
+                    className={`flex h-8 w-8 items-center justify-center rounded border ${
+                      unlocked
+                        ? "border-amber-400/70 bg-amber-500/15 shadow-[0_0_8px_rgba(250,204,21,0.3)]"
+                        : "border-dashed border-[#8b5426]/45 bg-black/25"
+                    }`}
+                  >
+                    <PixelTrophyIcon artKey={tr.artKey} locked={!unlocked} className="h-6 w-6" />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
         {/* Right: Active Mini-Boss / Major Boss Stakes Card */}
