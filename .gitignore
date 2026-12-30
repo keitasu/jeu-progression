@@ -1,1 +1,6 @@
 index.html
+.commit-cache.json
+anki-export.tsv
+json answers/
+app/node_modules/
+app/dist/

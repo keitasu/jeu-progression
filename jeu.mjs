@@ -1,7 +1,8 @@
 // Personalized RPG progression & spaced-repetition engine for Abderrahim.
-// Reads quetes.json, xp.json, drills.json, OptiCare Git commits, and suivi.csv applications -> writes index.html.
+// Exports buildProgressionState() for the Vite/React RPG dashboard AND runs cleanly as a CLI.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 
@@ -9,7 +10,7 @@ const ici = (f) => fileURLToPath(new URL(f, import.meta.url));
 const jours = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 
 // Core XP table (quests define their own XP in quetes.json)
-const XP = {
+export const XP = {
   recit: 30,     // Evening coach check-in / active recall recap
   minimum: 40,   // Minimum Day win (15 min build/drill + 1 app) — keeps streak alive
   objectif: 50,  // Full daily goal — unlocks daily reward
@@ -19,10 +20,18 @@ const XP = {
   boss: 300,     // Weekly mock technical interview + live demo (5/7 without hints)
 };
 
-const XP_COMMIT = 10, MAX_COMMITS_JOUR = 3;
-const XP_APP = 20, MAX_APPS_JOUR = 3;
-const XP_NIVEAU_DOMAINE = 150;
+export const XP_COMMIT = 10;
+export const MAX_COMMITS_JOUR = 3;
+export const XP_APP = 20;
+export const MAX_APPS_JOUR = 3;
+export const XP_NIVEAU_DOMAINE = 150;
 const STAGES_LABELS = ["New", "1d", "3d", "7d", "21d", "Mastered"];
+
+export function xpForLevel(targetLevel) {
+  let sum = 0;
+  for (let lvl = 1; lvl < targetLevel; lvl++) sum += 100 * (lvl + 1);
+  return sum;
+}
 
 export function parseCsvLine(line) {
   const out = [];
@@ -60,7 +69,7 @@ export function lireApplicationsEnvoyees(csvText) {
   return dates;
 }
 
-export function calculer(plan, journal, commits, aujourdhui, apps = [], drills = []) {
+export function calculer(plan, journal, commits, aujourdhui, apps = [], drills = [], flashcards = []) {
   const quetes = new Map(plan.semaines.flatMap((s) => s.quetes).map((q) => [q.id, q]));
   const vus = new Set();
   const gains = journal.map((e) => {
@@ -132,7 +141,14 @@ export function calculer(plan, journal, commits, aujourdhui, apps = [], drills =
 
   const domaines = Object.entries(plan.depart).map(([nom, depart]) => {
     const xp = depart + gains.filter((g) => g.domaine === nom).reduce((s, g) => s + g.xp, 0);
-    return { nom, niveau: 1 + Math.floor(xp / XP_NIVEAU_DOMAINE), valeur: 1 + xp / XP_NIVEAU_DOMAINE };
+    return {
+      nom,
+      xp,
+      reste: xp % XP_NIVEAU_DOMAINE,
+      palier: XP_NIVEAU_DOMAINE,
+      niveau: 1 + Math.floor(xp / XP_NIVEAU_DOMAINE),
+      valeur: 1 + xp / XP_NIVEAU_DOMAINE,
+    };
   });
 
   // Streak: both 'recit' and 'minimum' days keep the streak alive (1 missed day forgiven, 2 resets).
@@ -147,23 +163,111 @@ export function calculer(plan, journal, commits, aujourdhui, apps = [], drills =
   const battu = (n) => vus.has(`boss${n}`);
   const n = plan.semaines.findIndex((_, i) => !battu(i + 1)) + 1 || plan.semaines.length;
   const sem = plan.semaines[n - 1];
-  const liste = sem.quetes.map((q) => ({ ...q, faite: vus.has(q.id) }));
+  const questDmg = sem.quetes.length ? Math.round(80 / sem.quetes.length) : 0;
+  const liste = sem.quetes.map((q) => ({ ...q, faite: vus.has(q.id), bossDamage: questDmg }));
   const faites = liste.filter((q) => q.faite).length;
   const combat = new Date(Date.parse(plan.debut) + (n * 7 - 1) * 864e5).toISOString().slice(0, 10);
   const bossPv = battu(n) ? 0 : liste.length ? 100 - Math.round((80 * faites) / liste.length) : 100;
 
+  // Full 4-week roadmap metadata for Boss Roadmap tab
+  const semaines = plan.semaines.map((s, idx) => {
+    const num = idx + 1;
+    const done = s.quetes.filter((q) => vus.has(q.id)).length;
+    const totalQ = s.quetes.length;
+    const bossCombat = new Date(Date.parse(plan.debut) + (num * 7 - 1) * 864e5).toISOString().slice(0, 10);
+    return {
+      n: num,
+      boss: s.boss,
+      sprite: s.sprite,
+      battu: battu(num),
+      active: num === n,
+      locked: num > n,
+      combat: bossCombat,
+      pv: battu(num) ? 0 : totalQ ? 100 - Math.round((80 * done) / totalQ) : 100,
+      quetesDone: done,
+      quetesTotal: totalQ,
+      totalXp: s.quetes.reduce((acc, q) => acc + q.xp, 0) + XP.boss,
+    };
+  });
+
   // Spaced-repetition summary from drills.json
-  const dueDrills = drills
-    .filter((d) => (d.stage ?? 0) < 5 && d.nextReview <= aujourdhui)
-    .sort((a, b) => a.nextReview.localeCompare(b.nextReview))
+  const allDrills = drills
     .map((d) => ({
       id: d.id,
       domaine: d.domaine,
       titre: d.titre,
+      stageNum: d.stage ?? 0,
       stage: STAGES_LABELS[d.stage ?? 0] ?? "New",
       nextReview: d.nextReview,
-    }));
+      due: (d.stage ?? 0) < 5 && d.nextReview <= aujourdhui,
+      gapRule: d.gapRule ?? "",
+    }))
+    .sort((a, b) => a.nextReview.localeCompare(b.nextReview));
+
+  const dueDrills = allDrills.filter((d) => d.due);
   const masteredDrills = drills.filter((d) => (d.stage ?? 0) >= 3).length;
+
+  // Next Boss Hit spotlight selection (deterministic priority from spec)
+  const firstOpenQuest = liste.find((q) => !q.faite) ?? null;
+  let nextHit;
+  if (!battu(n) && (bossPv <= 20 || combat <= aujourdhui)) {
+    nextHit = {
+      kind: "boss",
+      title: `Challenge ${sem.boss} (Mock Technical Interview)`,
+      subtitle: "15–20 min closed-book interview + live demo · pass ≥ 5/7 to break the final 20 HP shield",
+      domaine: "Boss Fight",
+      xp: XP.boss,
+      bossDamage: 20,
+    };
+  } else if (dueDrills.length > 0) {
+    const top = dueDrills[0];
+    nextHit = {
+      kind: "drill",
+      title: top.titre,
+      subtitle: `Spaced-repetition rebuild drill (${top.stage}, due ${top.nextReview}) — closed-book`,
+      domaine: top.domaine,
+      xp: top.stageNum >= 2 ? 100 : XP.drill,
+      bossDamage: 0,
+    };
+  } else if (firstOpenQuest) {
+    nextHit = {
+      kind: "quest",
+      title: firstOpenQuest.texte,
+      subtitle: `Active Week ${n} quest · deals -${firstOpenQuest.bossDamage} HP to ${sem.boss}`,
+      domaine: firstOpenQuest.domaine,
+      xp: firstOpenQuest.xp,
+      bossDamage: firstOpenQuest.bossDamage,
+    };
+  } else {
+    nextHit = {
+      kind: "clear",
+      title: "All current quests cleared — review Anki or preview next week!",
+      subtitle: "Zero overdue drills. Keep your streak warm with a quick review.",
+      domaine: "General",
+      xp: XP.recit,
+      bossDamage: 0,
+    };
+  }
+
+  // Flashcards summary by deck
+  const byDeck = {};
+  for (const c of flashcards) {
+    const deck = c.deck || "Coach::General";
+    byDeck[deck] = (byDeck[deck] ?? 0) + 1;
+  }
+
+  // Exam history
+  const exams = gains
+    .filter((g) => g.type === "exam")
+    .map((g) => ({
+      date: g.date,
+      texte: g.texte,
+      domaine: g.domaine,
+      xp: g.xp,
+      score: g.score ?? null,
+      maxScore: g.maxScore ?? null,
+    }))
+    .reverse();
 
   return {
     joueur: plan.joueur,
@@ -176,9 +280,10 @@ export function calculer(plan, journal, commits, aujourdhui, apps = [], drills =
     domaines,
     serie,
     xpJour: gains.filter((g) => g.date === aujourdhui).reduce((s, g) => s + g.xp, 0),
-    derniers: gains.slice(-4).reverse(),
+    derniers: gains.slice(-8).reverse(),
     boss: { n, nom: sem.boss, sprite: sem.sprite, battu: battu(n), combat, pv: bossPv },
     quetes: liste,
+    semaines,
     butin: {
       jour: vus.has("objectif" + aujourdhui),
       semaine: battu(n) || (n > 1 && battu(n - 1)),
@@ -187,7 +292,74 @@ export function calculer(plan, journal, commits, aujourdhui, apps = [], drills =
     drills: {
       total: drills.length,
       due: dueDrills,
+      all: allDrills,
       learned: masteredDrills,
+    },
+    flashcards: {
+      total: flashcards.length,
+      byDeck,
+    },
+    exams,
+    nextHit,
+    xpRules: {
+      commit: XP_COMMIT,
+      maxCommitsPerDay: MAX_COMMITS_JOUR,
+      application: XP_APP,
+      maxAppsPerDay: MAX_APPS_JOUR,
+      minimum: XP.minimum,
+      recit: XP.recit,
+      objectif: XP.objectif,
+      drill: XP.drill,
+      drillMastery: 100,
+      exam: XP.exam,
+      notion: XP.notion,
+      boss: XP.boss,
+    },
+  };
+}
+
+function lireCommitsAvecCache(projet, debut) {
+  const cachePath = ici(".commit-cache.json");
+  if (projet && existsSync(projet)) {
+    try {
+      const commits = execFileSync(
+        "git",
+        ["-C", projet, "log", "--all", "--no-merges", "--format=%ad", "--date=short", `--since=${debut}T00:00:00`],
+        { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
+      ).split("\n").filter(Boolean);
+      try {
+        writeFileSync(cachePath, JSON.stringify({ updatedAt: new Date().toISOString(), commits }, null, 2));
+      } catch { /* non-fatal */ }
+      return { commits, available: true, cached: false };
+    } catch { /* fall through to cache */ }
+  }
+  if (existsSync(cachePath)) {
+    try {
+      const cached = JSON.parse(readFileSync(cachePath, "utf8"));
+      if (Array.isArray(cached.commits)) {
+        return { commits: cached.commits, available: false, cached: true };
+      }
+    } catch { /* ignore broken cache */ }
+  }
+  return { commits: [], available: false, cached: false };
+}
+
+const lire = (f) => JSON.parse(readFileSync(ici(f), "utf8"));
+
+export function buildProgressionState(aujourdhui = new Date().toLocaleDateString("sv")) {
+  const plan = lire("quetes.json");
+  const commitRes = lireCommitsAvecCache(plan.projet, plan.debut);
+  const suiviExists = Boolean(plan.candidatures && existsSync(plan.candidatures));
+  const apps = suiviExists ? lireApplicationsEnvoyees(readFileSync(plan.candidatures, "utf8")) : [];
+  const drills = existsSync(ici("drills.json")) ? lire("drills.json") : [];
+  const flashcards = existsSync(ici("flashcards.json")) ? lire("flashcards.json") : [];
+  const etat = calculer(plan, lire("xp.json"), commitRes.commits, aujourdhui, apps, drills, flashcards);
+  return {
+    ...etat,
+    sources: {
+      opticareAvailable: commitRes.available,
+      opticareCached: commitRes.cached,
+      suiviAvailable: suiviExists,
     },
   };
 }
@@ -207,11 +379,14 @@ function tester() {
   };
   const j = (date, type, r) => ({ date, type, ...r });
 
-  // Empty state
-  const vide = calculer(plan, [], [], "2026-12-28", [], []);
+  // Empty state + NextHit falls back to first quest
+  const vide = calculer(plan, [], [], "2026-12-28", [], [], []);
   assert.deepEqual([vide.total, vide.niveau, vide.serie, vide.boss.pv], [0, 1, 0, 100]);
+  assert.equal(vide.nextHit.kind, "quest");
+  assert.equal(vide.quetes[0].bossDamage, 20);
+  assert.equal(vide.semaines.length, 2);
 
-  // Commits + apps + minimum-day streak + drill + quest
+  // Commits + apps + minimum-day streak + drill + quest + flashcards + exams
   const r = calculer(
     plan,
     [
@@ -219,23 +394,33 @@ function tester() {
       j("2026-12-30", "recit"),
       j("2026-12-30", "quete", { quete: "s1-jwt" }),
       j("2026-12-30", "drill", { drill: "d1", domaine: "Spring Boot", stage: 3 }),
+      j("2026-12-30", "exam", { domaine: "Career / Pitch", texte: "Exam 1", xp: 120 }),
     ],
     ["2026-12-27", ...Array(9).fill("2026-12-28")],
     "2026-12-30",
     ["2026-12-27", "2026-12-28", "2026-12-28", "2026-12-28", "2026-12-28"],
     [{ id: "d1", domaine: "Spring Boot", titre: "T", stage: 1, nextReview: "2026-12-29" }],
+    [{ deck: "Coach::Angular", front: "F", back: "B" }],
   );
-  // 40 (minimum) + 30 (recit) + 150 (quete) + 100 (7d drill) + 30 (3 capped commits) + 60 (3 capped apps) = 410
-  assert.equal(r.total, 410);
-  assert.deepEqual([r.niveau, r.reste, r.serie, r.boss.pv], [2, 210, 2, 80]);
+  // 40 + 30 + 150 + 100 + 120 + 30 + 60 = 530 -> Lv 3 (200+300=500, reste=30)
+  assert.equal(r.total, 530);
+  assert.deepEqual([r.niveau, r.reste, r.serie, r.boss.pv], [3, 30, 2, 80]);
   assert.equal(r.drills.due.length, 1);
+  assert.equal(r.nextHit.kind, "drill");
+  assert.equal(r.flashcards.total, 1);
+  assert.equal(r.exams.length, 1);
+
+  // Level threshold math matches calculer()
+  assert.deepEqual([xpForLevel(1), xpForLevel(2), xpForLevel(3), xpForLevel(5), xpForLevel(8)], [0, 200, 500, 1400, 3500]);
 
   // Streak resets after 2 missed days
   assert.equal(calculer(plan, [j("2026-12-28", "minimum")], [], "2026-12-31").serie, 0);
 
-  // Boss advances week
+  // Boss advances week & unlocks reward
   const b = calculer(plan, [j("2027-01-03", "boss", { semaine: 1 })], [], "2027-01-03");
   assert.deepEqual([b.boss.n, b.butin.semaine, b.butin.final], [2, true, false]);
+  assert.equal(b.semaines[0].battu, true);
+  assert.equal(b.semaines[1].active, true);
 
   // CSV parser handles quoted commas & filters only sent rows
   const csv = 'date,site,entreprise,poste,ville,lien,statut,raison\n2026-12-28,LinkedIn,"Acme, Inc.",Dev,Rabat,http://x,envoyée,"Sent, ok"\n2026-12-28,LinkedIn,Foo,PFE,Rabat,http://y,écartée,"Excluded"';
@@ -247,39 +432,21 @@ function tester() {
   console.log("Tests OK");
 }
 
-function lireCommits(projet, debut) {
-  if (!projet || !existsSync(projet)) return [];
-  try {
-    return execFileSync(
-      "git",
-      ["-C", projet, "log", "--all", "--no-merges", "--format=%ad", "--date=short", `--since=${debut}T00:00:00`],
-      { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
-    ).split("\n").filter(Boolean);
-  } catch {
-    return [];
-  }
-}
-
-const lire = (f) => JSON.parse(readFileSync(ici(f), "utf8"));
-if (process.argv.includes("--test")) tester();
-else {
-  const plan = lire("quetes.json");
-  const aujourdhui = new Date().toLocaleDateString("sv");
-  const commits = lireCommits(plan.projet, plan.debut);
-  const apps = plan.candidatures && existsSync(plan.candidatures)
-    ? lireApplicationsEnvoyees(readFileSync(plan.candidatures, "utf8"))
-    : [];
-  const drills = existsSync(ici("drills.json")) ? lire("drills.json") : [];
-  const etat = calculer(plan, lire("xp.json"), commits, aujourdhui, apps, drills);
-
-  if (process.argv.includes("--due")) {
-    console.log(`Due spaced-repetition drills (${aujourdhui}): ${etat.drills.due.length}/${etat.drills.total}`);
-    for (const d of etat.drills.due) {
-      console.log(`- [${d.stage}] (${d.domaine}) ${d.id}: ${d.titre} (due ${d.nextReview})`);
+// Guard CLI execution so Vite/ESM imports have zero side effects
+const isMain = Boolean(process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url));
+if (isMain) {
+  if (process.argv.includes("--test")) tester();
+  else {
+    const etat = buildProgressionState();
+    if (process.argv.includes("--due")) {
+      console.log(`Due spaced-repetition drills (${etat.aujourdhui}): ${etat.drills.due.length}/${etat.drills.total}`);
+      for (const d of etat.drills.due) {
+        console.log(`- [${d.stage}] (${d.domaine}) ${d.id}: ${d.titre} (due ${d.nextReview})`);
+      }
+    } else {
+      const page = readFileSync(ici("gabarit.html"), "utf8").replace("/*ETAT*/", () => JSON.stringify(etat).replaceAll("<", "\\u003c"));
+      writeFileSync(ici("index.html"), page);
+      console.log(`Level ${etat.niveau}, ${etat.total} XP, streak ${etat.serie}d, boss ${etat.boss.pv} HP, due drills ${etat.drills.due.length}`);
     }
-  } else {
-    const page = readFileSync(ici("gabarit.html"), "utf8").replace("/*ETAT*/", () => JSON.stringify(etat).replaceAll("<", "\\u003c"));
-    writeFileSync(ici("index.html"), page);
-    console.log(`Level ${etat.niveau}, ${etat.total} XP, streak ${etat.serie}d, boss ${etat.boss.pv} HP, due drills ${etat.drills.due.length}`);
   }
 }

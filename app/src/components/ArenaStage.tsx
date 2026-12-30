@@ -1,0 +1,230 @@
+import { Flame, Moon, Shield, Sun, Swords, Zap } from "lucide-react";
+import {
+  bossSpritePath,
+  getHeroTier,
+  getNextHeroTier,
+  xpForLevel,
+  type ProgressionState,
+} from "../types";
+
+interface ArenaStageProps {
+  state: ProgressionState;
+  night: boolean;
+  onToggleNight: () => void;
+}
+
+export function ArenaStage({ state, night, onToggleNight }: ArenaStageProps) {
+  const tier = getHeroTier(state.niveau);
+  const nextTier = getNextHeroTier(state.niveau);
+  const xpPct = Math.min(100, Math.round((state.reste / state.palier) * 100));
+  const bossPct = Math.max(0, Math.min(100, state.boss.pv));
+  const doneQuests = state.quetes.filter((q) => q.faite).length;
+
+  const xpToNextTier = nextTier ? Math.max(0, xpForLevel(nextTier.minLevel) - state.total) : 0;
+  const xpToNextLevel = Math.max(0, state.palier - state.reste);
+
+  const fightLabel = state.boss.battu
+    ? "DEFEATED"
+    : state.boss.combat < state.aujourdhui
+      ? "BOSS OVERDUE"
+      : state.boss.combat === state.aujourdhui
+        ? "BOSS FIGHT TODAY"
+        : `FIGHT ${new Date(`${state.boss.combat}T12:00:00`).toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+          }).toUpperCase()}`;
+
+  return (
+    <section
+      className="relative overflow-hidden rounded-md border-4 border-[#4a2511]"
+      style={{
+        boxShadow:
+          "inset 0 0 0 3px #d89c56, 0 10px 0 rgba(28, 14, 6, 0.35), 0 14px 28px rgba(0, 0, 0, 0.4)",
+      }}
+    >
+      {/* Bespoke 16-bit Pixel Art Backdrop */}
+      <img
+        src={night ? "/assets/bg-night.png" : "/assets/bg-day.png"}
+        alt="Pixel RPG Valley Clearing"
+        className="pixelated absolute inset-0 h-full w-full object-cover object-bottom select-none pointer-events-none transition-opacity duration-500"
+      />
+      <div
+        className={`absolute inset-0 pointer-events-none ${
+          night
+            ? "bg-gradient-to-b from-[#0b1024]/55 via-transparent to-[#0d1612]/45"
+            : "bg-gradient-to-b from-[#20140a]/25 via-transparent to-[#1d2b14]/30"
+        }`}
+      />
+
+      {/* Top Floating Controls Bar */}
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 px-4 pt-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded border-2 border-[#4a2511] bg-[#2d1a0d]/90 px-2.5 py-1 font-retro text-[11px] uppercase tracking-wider text-amber-300 shadow">
+            <Flame className="h-3.5 w-3.5 text-orange-400" />
+            {state.serie > 0 ? `${state.serie}-Day Streak` : "Start Streak Today"}
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded border-2 border-[#4a2511] bg-[#2d1a0d]/90 px-2.5 py-1 font-retro text-[11px] uppercase tracking-wider text-emerald-300 shadow">
+            <Zap className="h-3.5 w-3.5 text-emerald-400" />
+            Today: +{state.xpJour} XP
+          </span>
+          {!state.sources.opticareAvailable && (
+            <span
+              title="External F: drive not connected"
+              className="inline-flex items-center gap-1 rounded border-2 border-amber-700 bg-amber-950/90 px-2 py-1 font-mono text-[11px] text-amber-200"
+            >
+              {state.sources.opticareCached ? "F: offline (cached commits)" : "F: offline"}
+            </span>
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={onToggleNight}
+          className="stardew-tab inline-flex items-center gap-1.5 rounded bg-[#f5e3bc] px-3 py-1 font-retro text-[11px] font-bold uppercase text-[#2d1a0d] hover:bg-[#fff0cf]"
+        >
+          {night ? <Sun className="h-3.5 w-3.5 text-amber-600" /> : <Moon className="h-3.5 w-3.5 text-indigo-700" />}
+          {night ? "Day Mode" : "Campfire Night"}
+        </button>
+      </div>
+
+      {/* Main 3-Column Stage: Hero Card | Living Pixel Clearing | Boss Card */}
+      <div className="relative z-10 grid grid-cols-1 items-end gap-4 px-5 pb-5 pt-4 lg:grid-cols-[minmax(0,320px)_1fr_minmax(0,320px)]">
+        {/* Left: Hero Status Card */}
+        <div className={`${night ? "stardew-panel-dark" : "stardew-panel"} p-4 self-start`}>
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <div className="font-pixel text-[13px] tracking-tight">{state.joueur}</div>
+              <div className={`mt-1 font-retro text-[11px] font-bold uppercase ${night ? "text-emerald-300" : "text-emerald-800"}`}>
+                Tier {tier.tier} · {tier.title}
+              </div>
+            </div>
+            <span className="rounded border-2 border-[#4a2511] bg-[#2d1a0d] px-2 py-1 font-pixel text-[11px] text-amber-300">
+              LV {state.niveau}
+            </span>
+          </div>
+
+          <div className="mt-3">
+            <div className="flex justify-between font-mono text-xs font-bold">
+              <span>{state.reste.toLocaleString()} / {state.palier.toLocaleString()} XP</span>
+              <span className={night ? "text-amber-300" : "text-amber-900"}>{state.total.toLocaleString()} Total</span>
+            </div>
+            <div className="pixel-bar-track mt-1.5 h-5 rounded-sm">
+              <div
+                className="h-full bg-gradient-to-r from-amber-600 via-amber-400 to-yellow-300 transition-all duration-700"
+                style={{ width: `${xpPct}%` }}
+              />
+            </div>
+          </div>
+
+          {/* Transparent Next Unlock Callout (Zeigarnik Motivation Hook) */}
+          <div className={`mt-3 rounded p-2.5 text-xs ${night ? "stardew-inset-dark" : "stardew-inset"}`}>
+            <div className="font-retro text-[10px] font-bold uppercase tracking-wider opacity-75">
+              Next Unlock
+            </div>
+            <div className="mt-0.5 font-bold">
+              {xpToNextLevel} XP to Level {state.niveau + 1}
+            </div>
+            {nextTier ? (
+              <div className={`mt-0.5 text-[11px] ${night ? "text-amber-300" : "text-amber-900"}`}>
+                {xpToNextTier} XP to Lv.{nextTier.minLevel} → <strong>Tier {nextTier.tier}: {nextTier.title}</strong>
+              </div>
+            ) : (
+              <div className="mt-0.5 text-[11px] text-emerald-600 font-bold">
+                Max Hero Tier Unlocked!
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Center: Hero vs Boss Pixel Clearing */}
+        <div className="relative flex min-h-[215px] items-end justify-center gap-8 sm:gap-16 pb-2 pt-6">
+          {/* Hero Sprite */}
+          <div className="relative flex flex-col items-center">
+            <img
+              src={tier.sprite}
+              alt={`${state.joueur} — ${tier.title}`}
+              className="pixelated sprite-breathe-hero h-36 w-36 sm:h-40 sm:w-40 object-contain drop-shadow-[0_6px_0_rgba(0,0,0,0.4)] select-none"
+            />
+            <div className="shadow-breathe -mt-3 h-4 w-24 rounded-full bg-black/50" />
+            <span className="mt-1.5 rounded border-2 border-[#4a2511] bg-[#2d1a0d]/90 px-2.5 py-0.5 font-retro text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+              {state.joueur}
+            </span>
+          </div>
+
+          {/* Center VS Emblem */}
+          <div className="mb-14 hidden sm:flex flex-col items-center">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-amber-400 bg-[#2d1a0d]/90 text-amber-300 shadow-lg">
+              <Swords className="h-5 w-5" />
+            </div>
+          </div>
+
+          {/* Boss Sprite */}
+          <div className="relative flex flex-col items-center">
+            <img
+              src={bossSpritePath(state.boss.sprite)}
+              alt={state.boss.nom}
+              className={`pixelated sprite-breathe-boss h-40 w-40 sm:h-44 sm:w-44 object-contain drop-shadow-[0_6px_0_rgba(0,0,0,0.45)] select-none ${
+                state.boss.battu ? "opacity-35 grayscale" : ""
+              }`}
+            />
+            {state.boss.battu && (
+              <span className="absolute top-12 -rotate-12 rounded border-2 border-amber-300 bg-[#2d1a0d] px-2.5 py-1 font-pixel text-[10px] text-amber-300 shadow-lg">
+                DEFEATED
+              </span>
+            )}
+            <div className="shadow-breathe -mt-3 h-4 w-28 rounded-full bg-black/55" />
+            <span className="mt-1.5 rounded border-2 border-[#4a2511] bg-[#2d1a0d]/90 px-2.5 py-0.5 font-retro text-[10px] font-bold uppercase tracking-wider text-rose-300">
+              {state.boss.nom}
+            </span>
+          </div>
+        </div>
+
+        {/* Right: Active Boss Stakes Card */}
+        <div className={`${night ? "stardew-panel-dark" : "stardew-panel"} p-4 self-start`}>
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <div className="font-pixel text-[12px] leading-snug">{state.boss.nom}</div>
+              <div className={`mt-1 font-retro text-[11px] font-bold uppercase ${night ? "text-rose-300" : "text-rose-800"}`}>
+                Week {state.boss.n} Boss
+              </div>
+            </div>
+            <span className="rounded border-2 border-[#4a2511] bg-rose-950 px-2 py-1 font-retro text-[10px] font-bold text-rose-200">
+              {fightLabel}
+            </span>
+          </div>
+
+          <div className="mt-3">
+            <div className="flex justify-between font-mono text-xs font-bold">
+              <span>{state.boss.pv} / 100 HP</span>
+              <span className="opacity-75">
+                {doneQuests}/{state.quetes.length} quests
+              </span>
+            </div>
+            {/* Boss HP Bar with 20-HP Locked Exam Shield Zone */}
+            <div className="pixel-bar-track relative mt-1.5 h-5 rounded-sm">
+              <div
+                className="h-full bg-gradient-to-r from-red-800 via-red-600 to-rose-500 transition-all duration-700"
+                style={{ width: `${bossPct}%` }}
+              />
+              {/* 20% Shield Marker */}
+              <div
+                title="Final 20 HP can only be broken by passing the Day 7 Mock Interview / Live Demo"
+                className="absolute inset-y-0 left-0 w-[20%] border-r-2 border-amber-300/90 bg-amber-400/15 pointer-events-none"
+              />
+            </div>
+          </div>
+
+          <div className={`mt-3 flex items-start gap-2 rounded p-2.5 text-xs ${night ? "stardew-inset-dark" : "stardew-inset"}`}>
+            <Shield className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+            <div>
+              <div className="font-bold">Final 20 HP Shield</div>
+              <div className="text-[11px] opacity-80">
+                Quests deal up to 80 HP. Pass the closed-book Mock Interview (≥ 5/7) to finish the boss &amp; unlock your weekly reward.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
