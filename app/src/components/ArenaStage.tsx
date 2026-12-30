@@ -1,3 +1,4 @@
+import { useState, type CSSProperties } from "react";
 import { Flame, Moon, Shield, Sun, Swords, Zap } from "lucide-react";
 import {
   bossSpritePath,
@@ -7,6 +8,17 @@ import {
   type ProgressionState,
 } from "../types";
 
+const AMBIENT_MOTES = [
+  { left: "14%", bottom: "26%", size: 5, dur: "6.5s", delay: "0s" },
+  { left: "26%", bottom: "38%", size: 4, dur: "8.2s", delay: "1.4s" },
+  { left: "38%", bottom: "22%", size: 6, dur: "7.1s", delay: "2.3s" },
+  { left: "49%", bottom: "32%", size: 4, dur: "6.0s", delay: "0.7s" },
+  { left: "61%", bottom: "24%", size: 5, dur: "7.8s", delay: "3.1s" },
+  { left: "73%", bottom: "36%", size: 4, dur: "6.8s", delay: "1.9s" },
+  { left: "84%", bottom: "28%", size: 5, dur: "8.6s", delay: "0.4s" },
+  { left: "44%", bottom: "44%", size: 3, dur: "7.4s", delay: "2.8s" },
+];
+
 interface ArenaStageProps {
   state: ProgressionState;
   night: boolean;
@@ -14,6 +26,10 @@ interface ArenaStageProps {
 }
 
 export function ArenaStage({ state, night, onToggleNight }: ArenaStageProps) {
+  const [lunging, setLunging] = useState(false);
+  const [bossHit, setBossHit] = useState(false);
+  const [popKey, setPopKey] = useState(0);
+
   const tier = getHeroTier(state.niveau);
   const nextTier = getNextHeroTier(state.niveau);
   const xpPct = Math.min(100, Math.round((state.reste / state.palier) * 100));
@@ -22,6 +38,16 @@ export function ArenaStage({ state, night, onToggleNight }: ArenaStageProps) {
 
   const xpToNextTier = nextTier ? Math.max(0, xpForLevel(nextTier.minLevel) - state.total) : 0;
   const xpToNextLevel = Math.max(0, state.palier - state.reste);
+  const nextHitDmg = state.nextHit.bossDamage > 0 ? `-${state.nextHit.bossDamage} HP` : `+${state.nextHit.xp} XP`;
+
+  const triggerPreviewStrike = () => {
+    if (lunging) return;
+    setLunging(true);
+    setPopKey((k) => k + 1);
+    window.setTimeout(() => setBossHit(true), 210);
+    window.setTimeout(() => setBossHit(false), 720);
+    window.setTimeout(() => setLunging(false), 680);
+  };
 
   const fightLabel = state.boss.battu
     ? "DEFEATED"
@@ -55,6 +81,30 @@ export function ArenaStage({ state, night, onToggleNight }: ArenaStageProps) {
             : "bg-gradient-to-b from-[#20140a]/25 via-transparent to-[#1d2b14]/30"
         }`}
       />
+
+      {/* Ambient Stardew Fireflies (Night) / Sunlit Pollen Motes (Day) */}
+      <div className="pointer-events-none absolute inset-0 z-[5] overflow-hidden" aria-hidden="true">
+        {AMBIENT_MOTES.map((m, idx) => (
+          <span
+            key={idx}
+            className="ambient-mote"
+            style={
+              {
+                left: m.left,
+                bottom: m.bottom,
+                width: `${m.size}px`,
+                height: `${m.size}px`,
+                backgroundColor: night ? "#fde047" : "#fef3c7",
+                boxShadow: night
+                  ? "0 0 8px 2px rgba(250, 204, 21, 0.85)"
+                  : "0 0 6px 1px rgba(254, 243, 199, 0.75)",
+                "--dur": m.dur,
+                "--delay": m.delay,
+              } as CSSProperties
+            }
+          />
+        ))}
+      </div>
 
       {/* Top Floating Controls Bar */}
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 px-4 pt-3">
@@ -110,7 +160,7 @@ export function ArenaStage({ state, night, onToggleNight }: ArenaStageProps) {
             </div>
             <div className="pixel-bar-track mt-1.5 h-5 rounded-sm">
               <div
-                className="h-full bg-gradient-to-r from-amber-600 via-amber-400 to-yellow-300 transition-all duration-700"
+                className="bar-sheen h-full bg-gradient-to-r from-amber-600 via-amber-400 to-yellow-300 transition-all duration-700"
                 style={{ width: `${xpPct}%` }}
               />
             </div>
@@ -137,46 +187,113 @@ export function ArenaStage({ state, night, onToggleNight }: ArenaStageProps) {
         </div>
 
         {/* Center: Hero vs Boss Pixel Clearing */}
-        <div className="relative flex min-h-[215px] items-end justify-center gap-8 sm:gap-16 pb-2 pt-6">
-          {/* Hero Sprite */}
-          <div className="relative flex flex-col items-center">
+        <div className="relative flex min-h-[220px] items-end justify-center gap-8 sm:gap-16 pb-2 pt-6">
+          {/* Hero Sprite (interactive preview lunge on click) */}
+          <button
+            type="button"
+            onClick={triggerPreviewStrike}
+            title="Click Keitasu to preview your next attack!"
+            className="group relative flex flex-col items-center focus:outline-none"
+          >
+            {/* Subtle Tier-Colored Aura Glow */}
+            <div
+              className="hero-aura-ring pointer-events-none absolute bottom-8 h-28 w-28 rounded-full blur-md"
+              style={{
+                background: `radial-gradient(circle, ${tier.accent}66 0%, transparent 72%)`,
+              }}
+            />
             <img
               src={tier.sprite}
               alt={`${state.joueur} — ${tier.title}`}
-              className="pixelated sprite-breathe-hero h-36 w-36 sm:h-40 sm:w-40 object-contain drop-shadow-[0_6px_0_rgba(0,0,0,0.4)] select-none"
+              className={`pixelated sprite-breathe-hero relative z-10 h-36 w-36 sm:h-40 sm:w-40 object-contain drop-shadow-[0_6px_0_rgba(0,0,0,0.4)] select-none transition-transform group-hover:scale-105 ${
+                lunging ? "hero-lunge" : ""
+              }`}
             />
-            <div className="shadow-breathe -mt-3 h-4 w-24 rounded-full bg-black/50" />
+            <div className="shadow-hero -mt-3 h-4 w-24 rounded-full bg-black/50" />
             <span className="mt-1.5 rounded border-2 border-[#4a2511] bg-[#2d1a0d]/90 px-2.5 py-0.5 font-retro text-[10px] font-bold uppercase tracking-wider text-emerald-300">
               {state.joueur}
             </span>
-          </div>
+          </button>
 
-          {/* Center VS Emblem */}
+          {/* Center VS Emblem (also triggers lunge preview) */}
           <div className="mb-14 hidden sm:flex flex-col items-center">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-amber-400 bg-[#2d1a0d]/90 text-amber-300 shadow-lg">
+            <button
+              type="button"
+              onClick={triggerPreviewStrike}
+              title="Preview Hero Strike"
+              className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-amber-400 bg-[#2d1a0d]/90 text-amber-300 shadow-lg transition-transform hover:scale-110 active:scale-95"
+            >
               <Swords className="h-5 w-5" />
-            </div>
+            </button>
           </div>
 
           {/* Boss Sprite */}
-          <div className="relative flex flex-col items-center">
+          <button
+            type="button"
+            onClick={triggerPreviewStrike}
+            title={`Click ${state.boss.nom} to preview next quest hit`}
+            className="group relative flex flex-col items-center focus:outline-none"
+          >
+            {/* Ominous Boss Ground Glow */}
+            {!state.boss.battu && (
+              <div
+                className="hero-aura-ring pointer-events-none absolute bottom-7 h-28 w-32 rounded-full blur-md"
+                style={{
+                  background: "radial-gradient(circle, rgba(225, 29, 72, 0.35) 0%, transparent 72%)",
+                }}
+              />
+            )}
+
+            {/* Slash Flash & Floating Next-Hit Preview */}
+            {bossHit && (
+              <>
+                <svg
+                  key={`slash-${popKey}`}
+                  viewBox="0 0 64 64"
+                  className="slash-arc pointer-events-none absolute -left-4 top-6 z-20 h-28 w-28"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M8 52 Q28 24 56 8"
+                    fill="none"
+                    stroke="#67e8f9"
+                    strokeWidth="6"
+                    strokeLinecap="square"
+                  />
+                  <path
+                    d="M12 50 Q30 26 52 12"
+                    fill="none"
+                    stroke="#fef08a"
+                    strokeWidth="2.5"
+                    strokeLinecap="square"
+                  />
+                </svg>
+                <span
+                  key={`pop-${popKey}`}
+                  className="float-pop pointer-events-none absolute left-1/2 top-2 z-20 whitespace-nowrap font-pixel text-sm text-amber-300 drop-shadow-[0_3px_0_#2d1a0d]"
+                >
+                  {state.boss.battu ? "CLEARED!" : nextHitDmg}
+                </span>
+              </>
+            )}
+
             <img
               src={bossSpritePath(state.boss.sprite)}
               alt={state.boss.nom}
-              className={`pixelated sprite-breathe-boss h-40 w-40 sm:h-44 sm:w-44 object-contain drop-shadow-[0_6px_0_rgba(0,0,0,0.45)] select-none ${
+              className={`pixelated sprite-breathe-boss relative z-10 h-40 w-40 sm:h-44 sm:w-44 object-contain drop-shadow-[0_6px_0_rgba(0,0,0,0.45)] select-none ${
                 state.boss.battu ? "opacity-35 grayscale" : ""
-              }`}
+              } ${bossHit ? "boss-recoil" : ""}`}
             />
             {state.boss.battu && (
-              <span className="absolute top-12 -rotate-12 rounded border-2 border-amber-300 bg-[#2d1a0d] px-2.5 py-1 font-pixel text-[10px] text-amber-300 shadow-lg">
+              <span className="absolute top-12 z-20 -rotate-12 rounded border-2 border-amber-300 bg-[#2d1a0d] px-2.5 py-1 font-pixel text-[10px] text-amber-300 shadow-lg">
                 DEFEATED
               </span>
             )}
-            <div className="shadow-breathe -mt-3 h-4 w-28 rounded-full bg-black/55" />
+            <div className="shadow-boss -mt-3 h-4 w-28 rounded-full bg-black/55" />
             <span className="mt-1.5 rounded border-2 border-[#4a2511] bg-[#2d1a0d]/90 px-2.5 py-0.5 font-retro text-[10px] font-bold uppercase tracking-wider text-rose-300">
               {state.boss.nom}
             </span>
-          </div>
+          </button>
         </div>
 
         {/* Right: Active Boss Stakes Card */}
@@ -203,7 +320,7 @@ export function ArenaStage({ state, night, onToggleNight }: ArenaStageProps) {
             {/* Boss HP Bar with 20-HP Locked Exam Shield Zone */}
             <div className="pixel-bar-track relative mt-1.5 h-5 rounded-sm">
               <div
-                className="h-full bg-gradient-to-r from-red-800 via-red-600 to-rose-500 transition-all duration-700"
+                className="bar-sheen h-full bg-gradient-to-r from-red-800 via-red-600 to-rose-500 transition-all duration-700"
                 style={{ width: `${bossPct}%` }}
               />
               {/* 20% Shield Marker */}

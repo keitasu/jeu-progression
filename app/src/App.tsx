@@ -116,7 +116,7 @@ export default function App() {
             </nav>
 
             {/* Active Tab Content */}
-            <main>
+            <main key={tab} className="tab-enter">
               {tab === "quests" && <QuestsTab state={state} night={night} />}
               {tab === "skills" && <SkillsTab state={state} night={night} />}
               {tab === "bosses" && <BossRoadmapTab state={state} night={night} />}
