@@ -46,9 +46,17 @@ interface ArenaStageProps {
   state: ProgressionState;
   night: boolean;
   onToggleNight: () => void;
+  onOpenChronicle?: () => void;
+  chronicleProgress?: string;
 }
 
-export function ArenaStage({ state, night, onToggleNight }: ArenaStageProps) {
+export function ArenaStage({
+  state,
+  night,
+  onToggleNight,
+  onOpenChronicle,
+  chronicleProgress,
+}: ArenaStageProps) {
   const [lunging, setLunging] = useState(false);
   const [bossHit, setBossHit] = useState(false);
   const [popKey, setPopKey] = useState(0);
@@ -519,6 +527,24 @@ export function ArenaStage({ state, night, onToggleNight }: ArenaStageProps) {
                 );
               })}
             </div>
+
+            {onOpenChronicle && (
+              <>
+                <div className="h-4 w-px bg-[#8b5426]/50" aria-hidden="true" />
+                <button
+                  type="button"
+                  onClick={onOpenChronicle}
+                  title="Open The Grand Chronicle Tome of Achievements"
+                  className="inline-flex items-center gap-1.5 rounded border border-purple-400/60 bg-purple-950/75 px-2 py-1 font-retro text-[10px] font-bold uppercase text-amber-200 transition-transform hover:scale-105 hover:bg-purple-900/80"
+                >
+                  <PixelGearIcon artKey="tome" className="h-4 w-4 shrink-0" />
+                  <span>Tome</span>
+                  {chronicleProgress && (
+                    <span className="font-mono text-[9px] text-emerald-300">{chronicleProgress}</span>
+                  )}
+                </button>
+              </>
+            )}
           </div>
         </div>
 

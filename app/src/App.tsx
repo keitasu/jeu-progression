@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { BarChart3, Coins, RefreshCw, Skull, Swords, Volume2, VolumeX } from "lucide-react";
 import { useProgression } from "./hooks/useProgression";
 import { ArenaStage } from "./components/ArenaStage";
@@ -12,6 +12,9 @@ import {
   computeCelebration,
   type CelebrationPayload,
 } from "./components/CelebrationModal";
+import { ChronicleBookModal } from "./components/ChronicleBookModal";
+import { buildChronicle } from "./achievements";
+import { PixelGearIcon } from "./gear";
 import { isSfxMuted, playTabClick, setSfxMuted } from "./sound";
 
 type TabId = "quests" | "skills" | "bosses" | "economy";
@@ -23,6 +26,8 @@ export default function App() {
   const [tab, setTab] = useState<TabId>("quests");
   const [muted, setMuted] = useState<boolean>(() => isSfxMuted());
   const [celebration, setCelebration] = useState<CelebrationPayload | null>(null);
+  const [bookOpen, setBookOpen] = useState<boolean>(false);
+  const chronicleStats = useMemo(() => (state ? buildChronicle(state) : null), [state]);
   const [night, setNight] = useState<boolean>(() => {
     try {
       return localStorage.getItem("keitasu_rpg_night") === "1";
@@ -95,7 +100,21 @@ export default function App() {
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {state && chronicleStats && (
+              <button
+                type="button"
+                onClick={() => setBookOpen(true)}
+                title="Open The Grand Chronicle — Track & Hunt All 48 Achievements"
+                className="stardew-tab trophy-flicker inline-flex items-center gap-1.5 rounded bg-[#4a2210] px-3 py-1 font-retro text-[11px] font-bold text-amber-200 hover:bg-[#5e2c15]"
+              >
+                <PixelGearIcon artKey="tome" className="h-4 w-4 shrink-0" />
+                <span>Chronicle</span>
+                <span className="rounded bg-[#241108] px-1.5 py-0.5 font-mono text-[10px] text-emerald-300">
+                  {chronicleStats.unlockedCount}/{chronicleStats.totalCount}
+                </span>
+              </button>
+            )}
             {lastSyncedAt && (
               <span className="rounded border border-[#8b5426] bg-[#24150c]/90 px-2.5 py-1 font-mono text-[11px] text-emerald-300">
                 ● Live · {lastSyncedAt}
@@ -145,6 +164,12 @@ export default function App() {
                 playTabClick();
                 setNight((n) => !n);
               }}
+              onOpenChronicle={() => setBookOpen(true)}
+              chronicleProgress={
+                chronicleStats
+                  ? `${chronicleStats.unlockedCount}/${chronicleStats.totalCount}`
+                  : undefined
+              }
             />
             <NextHitBanner nextHit={state.nextHit} totalXp={state.total} night={night} />
 
@@ -189,6 +214,9 @@ export default function App() {
 
       {celebration && (
         <CelebrationModal payload={celebration} onClose={() => setCelebration(null)} />
+      )}
+      {bookOpen && state && (
+        <ChronicleBookModal state={state} onClose={() => setBookOpen(false)} />
       )}
     </div>
   );

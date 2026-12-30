@@ -91,6 +91,12 @@ export function playUnlockFanfare(): void {
   });
 }
 
+/** Soft parchment page-flip chime when opening or browsing the Chronicle Book */
+export function playPageTurn(): void {
+  playTone(340, 0.06, "triangle", 0.055, 0, 520);
+  playTone(620, 0.08, "triangle", 0.045, 0.045, 760);
+}
+
 /** Triumphant 5-note RPG level-up / tier promotion chime */
 export function playLevelUp(): void {
   const notes = [523.25, 659.25, 783.99, 987.77, 1046.5]; // C5 E5 G5 B5 C6
