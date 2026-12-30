@@ -25,11 +25,61 @@
         { "id": "mb-1b", "nom": "The Search Phantom", "sprite": "mini-phantom", "bonusXp": 80, "quetes": ["w1-cv-defense", "w1-search", "w1-sql-core"] }
       ],
       "quetes": [
-        { "id": "w1-bugs", "texte": "Fix the 3 real OptiCare bugs (edit return, live delete filter, @AppTx on savePatient)", "domaine": "Angular", "xp": 150 },
-        { "id": "w1-java-drill", "texte": "Java muscle memory (zero AI): countNames HashMap, equals/hashCode, Optional.orElseThrow", "domaine": "Spring Boot", "xp": 130 },
-        { "id": "w1-cv-defense", "texte": "Lock down 90s Interact Agency OCR/pgvector walkthrough + 2 failure modes cold", "domaine": "Career / Pitch", "xp": 120 },
-        { "id": "w1-search", "texte": "Build case-insensitive patient search (GET /api/patients?q= + SearchComponent with switchMap/async)", "domaine": "Angular", "xp": 160 },
-        { "id": "w1-sql-core", "texte": "Write 3 SQL queries from memory (LEFT JOIN + COUNT, GROUP BY) + explain N+1 cold", "domaine": "JPA / SQL", "xp": 140 }
+        {
+          "id": "w1-bugs",
+          "texte": "Fix the 3 real OptiCare bugs (edit return, live delete filter, @Transactional on savePatient)",
+          "domaine": "Angular",
+          "xp": 150,
+          "subtasks": [
+            { "id": "w1-bugs-1", "texte": "Fix PatientForm.onSubmit missing return (stop duplicate POST on edit)", "xp": 50 },
+            { "id": "w1-bugs-2", "texte": "Fix PatientComponent.onDelete filter to drop deleted patient live", "xp": 50 },
+            { "id": "w1-bugs-3", "texte": "Add @Transactional on PatientService.savePatient + verify round-trip", "xp": 50 }
+          ]
+        },
+        {
+          "id": "w1-java-drill",
+          "texte": "Java muscle memory (zero AI): countNames HashMap, equals/hashCode, Optional.orElseThrow",
+          "domaine": "Spring Boot",
+          "xp": 130,
+          "subtasks": [
+            { "id": "w1-java-drill-1", "texte": "Write countNames(List<String>) with HashMap from blank memory", "xp": 45 },
+            { "id": "w1-java-drill-2", "texte": "Implement equals/hashCode contract & explain == vs .equals() cold", "xp": 45 },
+            { "id": "w1-java-drill-3", "texte": "Write Optional.orElseThrow service lookup without peeking", "xp": 40 }
+          ]
+        },
+        {
+          "id": "w1-cv-defense",
+          "texte": "Lock down 90s Interact Agency OCR/pgvector walkthrough + 2 failure modes cold",
+          "domaine": "Career / Pitch",
+          "xp": 120,
+          "subtasks": [
+            { "id": "w1-cv-defense-1", "texte": "Deliver 90s Interact Agency OCR + pgvector walkthrough cold", "xp": 45 },
+            { "id": "w1-cv-defense-2", "texte": "Defend 2 failure modes (noisy OCR scan + vector threshold drift)", "xp": 40 },
+            { "id": "w1-cv-defense-3", "texte": "Answer 3 recruiter deep-dive follow-ups without notes", "xp": 35 }
+          ]
+        },
+        {
+          "id": "w1-search",
+          "texte": "Build case-insensitive patient search (GET /api/patients?q= + SearchComponent with switchMap/async)",
+          "domaine": "Angular",
+          "xp": 160,
+          "subtasks": [
+            { "id": "w1-search-1", "texte": "Add case-insensitive GET /api/patients?q= Spring Data query + endpoint", "xp": 55 },
+            { "id": "w1-search-2", "texte": "Wire SearchComponent with debounceTime + distinctUntilChanged + switchMap", "xp": 55 },
+            { "id": "w1-search-3", "texte": "Render via async pipe & rebuild the RxJS stream closed-book", "xp": 50 }
+          ]
+        },
+        {
+          "id": "w1-sql-core",
+          "texte": "Write 3 SQL queries from memory (LEFT JOIN + COUNT, GROUP BY) + explain N+1 cold",
+          "domaine": "JPA / SQL",
+          "xp": 140,
+          "subtasks": [
+            { "id": "w1-sql-core-1", "texte": "Write LEFT JOIN + COUNT patients-per-practitioner query cold", "xp": 50 },
+            { "id": "w1-sql-core-2", "texte": "Write GROUP BY + HAVING aggregate query from blank memory", "xp": 45 },
+            { "id": "w1-sql-core-3", "texte": "Explain JPA N+1 query trap & JOIN FETCH fix cold", "xp": 45 }
+          ]
+        }
       ]
     },
     {
@@ -40,10 +90,50 @@
         { "id": "mb-2b", "nom": "The Double-Book Beetle", "sprite": "mini-bug", "bonusXp": 80, "quetes": ["w2-booking-api", "w2-today-ui"] }
       ],
       "quetes": [
-        { "id": "w2-detail-email", "texte": "Patient detail /patients/:id + @Past validation + add email field zero-AI (<45m)", "domaine": "Angular", "xp": 150 },
-        { "id": "w2-relations", "texte": "Practitioner & Appointment entities with @ManyToOne FKs verified in Postgres", "domaine": "JPA / SQL", "xp": 150 },
-        { "id": "w2-booking-api", "texte": "POST /api/appointments enforcing 201, 400 past-time, 404 unknown, 409 double-book", "domaine": "Spring Boot", "xp": 160 },
-        { "id": "w2-today-ui", "texte": "Angular /today screen: filter by practitioner, book & cancel appointment", "domaine": "Angular", "xp": 140 }
+        {
+          "id": "w2-detail-email",
+          "texte": "Patient detail /patients/:id + @Past validation + add email field zero-AI (<45m)",
+          "domaine": "Angular",
+          "xp": 150,
+          "subtasks": [
+            { "id": "w2-detail-email-1", "texte": "Add @Past & email validation to Patient entity + DTO + migration", "xp": 50 },
+            { "id": "w2-detail-email-2", "texte": "Build Angular /patients/:id route with ActivatedRoute paramMap", "xp": 50 },
+            { "id": "w2-detail-email-3", "texte": "Add email field end-to-end zero-AI in under 45 minutes", "xp": 50 }
+          ]
+        },
+        {
+          "id": "w2-relations",
+          "texte": "Practitioner & Appointment entities with @ManyToOne FKs verified in Postgres",
+          "domaine": "JPA / SQL",
+          "xp": 150,
+          "subtasks": [
+            { "id": "w2-relations-1", "texte": "Create Practitioner entity, repo, and seed data in Postgres", "xp": 50 },
+            { "id": "w2-relations-2", "texte": "Create Appointment entity with @ManyToOne FKs (LAZY fetch)", "xp": 50 },
+            { "id": "w2-relations-3", "texte": "Verify foreign key constraints & SQL joins directly in psql", "xp": 50 }
+          ]
+        },
+        {
+          "id": "w2-booking-api",
+          "texte": "POST /api/appointments enforcing 201, 400 past-time, 404 unknown, 409 double-book",
+          "domaine": "Spring Boot",
+          "xp": 160,
+          "subtasks": [
+            { "id": "w2-booking-api-1", "texte": "Implement AppointmentService slot overlap check + 409 Conflict", "xp": 55 },
+            { "id": "w2-booking-api-2", "texte": "Enforce 201 Created, 400 past-time & 404 unknown patient/practitioner", "xp": 55 },
+            { "id": "w2-booking-api-3", "texte": "Verify all 4 status codes live via HTTP requests & rebuild checks", "xp": 50 }
+          ]
+        },
+        {
+          "id": "w2-today-ui",
+          "texte": "Angular /today screen: filter by practitioner, book & cancel appointment",
+          "domaine": "Angular",
+          "xp": 140,
+          "subtasks": [
+            { "id": "w2-today-ui-1", "texte": "Build /today schedule table filtered by practitioner", "xp": 50 },
+            { "id": "w2-today-ui-2", "texte": "Wire reactive booking form handling 400/409 error banners cleanly", "xp": 50 },
+            { "id": "w2-today-ui-3", "texte": "Implement live cancel action updating state without reload", "xp": 40 }
+          ]
+        }
       ]
     },
     {
@@ -54,10 +144,50 @@
         { "id": "mb-3b", "nom": "The Mock Phantom", "sprite": "mini-phantom", "bonusXp": 80, "quetes": ["w3-mockito", "w3-error-advice"] }
       ],
       "quetes": [
-        { "id": "w3-jwt-back", "texte": "Spring Security + JWT login + BCrypt hashing (explain 401 vs 403 & JWT signature cold)", "domaine": "Security", "xp": 180 },
-        { "id": "w3-jwt-front", "texte": "Angular HttpInterceptor + RouteGuard + ADMIN vs ORTHOPTIST 403", "domaine": "Security", "xp": 160 },
-        { "id": "w3-mockito", "texte": "Write 5 real JUnit 5 + Mockito unit tests on Patient & Appointment services", "domaine": "Testing / DevOps", "xp": 170 },
-        { "id": "w3-error-advice", "texte": "Global @RestControllerAdvice + clean REST endpoints & DTOs (number IDs)", "domaine": "Spring Boot", "xp": 130 }
+        {
+          "id": "w3-jwt-back",
+          "texte": "Spring Security + JWT login + BCrypt hashing (explain 401 vs 403 & JWT signature cold)",
+          "domaine": "Security",
+          "xp": 180,
+          "subtasks": [
+            { "id": "w3-jwt-back-1", "texte": "Configure SecurityFilterChain (stateless) + BCryptPasswordEncoder", "xp": 60 },
+            { "id": "w3-jwt-back-2", "texte": "Build POST /api/auth/login issuing signed JWT + OncePerRequestFilter", "xp": 60 },
+            { "id": "w3-jwt-back-3", "texte": "Explain 401 vs 403, Base64 payload vs signature & RBAC cold", "xp": 60 }
+          ]
+        },
+        {
+          "id": "w3-jwt-front",
+          "texte": "Angular HttpInterceptor + RouteGuard + ADMIN vs ORTHOPTIST 403",
+          "domaine": "Security",
+          "xp": 160,
+          "subtasks": [
+            { "id": "w3-jwt-front-1", "texte": "Build AuthService + functional HttpInterceptor attaching Bearer token", "xp": 55 },
+            { "id": "w3-jwt-front-2", "texte": "Implement CanActivateFn RouteGuard redirecting unauthenticated users", "xp": 55 },
+            { "id": "w3-jwt-front-3", "texte": "Enforce ADMIN vs ORTHOPTIST role check & handle 403 cleanly", "xp": 50 }
+          ]
+        },
+        {
+          "id": "w3-mockito",
+          "texte": "Write 5 real JUnit 5 + Mockito unit tests on Patient & Appointment services",
+          "domaine": "Testing / DevOps",
+          "xp": 170,
+          "subtasks": [
+            { "id": "w3-mockito-1", "texte": "Set up @ExtendWith(MockitoExtension.class) + @Mock + @InjectMocks", "xp": 55 },
+            { "id": "w3-mockito-2", "texte": "Write 3 PatientService tests (found, not-found exception, save verify)", "xp": 60 },
+            { "id": "w3-mockito-3", "texte": "Write 2 AppointmentService tests (conflict 409 + valid booking)", "xp": 55 }
+          ]
+        },
+        {
+          "id": "w3-error-advice",
+          "texte": "Global @RestControllerAdvice + clean REST endpoints & DTOs (number IDs)",
+          "domaine": "Spring Boot",
+          "xp": 130,
+          "subtasks": [
+            { "id": "w3-error-advice-1", "texte": "Build @RestControllerAdvice returning consistent Problem/Error DTO", "xp": 45 },
+            { "id": "w3-error-advice-2", "texte": "Map validation, 404 & 409 domain exceptions cleanly", "xp": 45 },
+            { "id": "w3-error-advice-3", "texte": "Standardize Angular/Spring DTO types & numeric IDs", "xp": 40 }
+          ]
+        }
       ]
     },
     {
@@ -68,10 +198,50 @@
         { "id": "mb-4b", "nom": "The Whiteboard Specter", "sprite": "mini-specter", "bonusXp": 80, "quetes": ["w4-market-edge", "w4-demo-pitch"] }
       ],
       "quetes": [
-        { "id": "w4-docker", "texte": "Dockerize OptiCare (Postgres + Spring Boot + Angular via docker-compose)", "domaine": "Testing / DevOps", "xp": 170 },
-        { "id": "w4-ci", "texte": "GitHub Actions CI running mvn test + Angular build on every push", "domaine": "Testing / DevOps", "xp": 140 },
-        { "id": "w4-market-edge", "texte": "Explain N+1, indexes, ACID, pagination & Python/Flask async workers cold", "domaine": "JPA / SQL", "xp": 150 },
-        { "id": "w4-demo-pitch", "texte": "Tag v1.0, FR/EN README + screenshots + 2-min live architecture pitch", "domaine": "Career / Pitch", "xp": 180 }
+        {
+          "id": "w4-docker",
+          "texte": "Dockerize OptiCare (Postgres + Spring Boot + Angular via docker-compose)",
+          "domaine": "Testing / DevOps",
+          "xp": 170,
+          "subtasks": [
+            { "id": "w4-docker-1", "texte": "Write multi-stage Dockerfile for Spring Boot API", "xp": 60 },
+            { "id": "w4-docker-2", "texte": "Write multi-stage Nginx Dockerfile for Angular frontend", "xp": 55 },
+            { "id": "w4-docker-3", "texte": "Boot full stack cleanly via docker-compose up with healthchecks", "xp": 55 }
+          ]
+        },
+        {
+          "id": "w4-ci",
+          "texte": "GitHub Actions CI running mvn test + Angular build on every push",
+          "domaine": "Testing / DevOps",
+          "xp": 140,
+          "subtasks": [
+            { "id": "w4-ci-1", "texte": "Add backend workflow running mvn test on push/PR", "xp": 50 },
+            { "id": "w4-ci-2", "texte": "Add frontend workflow running npm ci && npm run build", "xp": 45 },
+            { "id": "w4-ci-3", "texte": "Verify green CI badge on GitHub Actions run", "xp": 45 }
+          ]
+        },
+        {
+          "id": "w4-market-edge",
+          "texte": "Explain N+1, indexes, ACID, pagination & Python/Flask async workers cold",
+          "domaine": "JPA / SQL",
+          "xp": 150,
+          "subtasks": [
+            { "id": "w4-market-edge-1", "texte": "Explain B-Tree indexes, EXPLAIN ANALYZE & pagination tradeoffs cold", "xp": 50 },
+            { "id": "w4-market-edge-2", "texte": "Explain ACID properties & transaction isolation levels cold", "xp": 50 },
+            { "id": "w4-market-edge-3", "texte": "Explain Python/Flask async workers & queue patterns cold", "xp": 50 }
+          ]
+        },
+        {
+          "id": "w4-demo-pitch",
+          "texte": "Tag v1.0, FR/EN README + screenshots + 2-min live architecture pitch",
+          "domaine": "Career / Pitch",
+          "xp": 180,
+          "subtasks": [
+            { "id": "w4-demo-pitch-1", "texte": "Write crisp FR/EN README with architecture diagram & screenshots", "xp": 60 },
+            { "id": "w4-demo-pitch-2", "texte": "Tag v1.0 release & verify clean fresh clone run", "xp": 60 },
+            { "id": "w4-demo-pitch-3", "texte": "Deliver 2-minute live architecture & trade-off demo pitch cold", "xp": 60 }
+          ]
+        }
       ]
     }
   ]

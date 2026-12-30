@@ -1,12 +1,18 @@
-import { Brain, CheckCircle2, Crosshair, Swords } from "lucide-react";
+import { Brain, CheckCircle2, Crosshair, Sparkles, Swords } from "lucide-react";
 import { domainBadgeClass, type NextHitInfo } from "../types";
+import { PixelGearIcon, getNextGearUnlock } from "../gear";
 
 interface NextHitBannerProps {
   nextHit: NextHitInfo;
+  totalXp: number;
   night: boolean;
 }
 
-export function NextHitBanner({ nextHit, night }: NextHitBannerProps) {
+export function NextHitBanner({ nextHit, totalXp, night }: NextHitBannerProps) {
+  const nextGear = getNextGearUnlock(totalXp);
+  const remainingAfterHit = nextGear ? nextGear.xpRequired - (totalXp + nextHit.xp) : null;
+  const unlocksNow = remainingAfterHit !== null && remainingAfterHit <= 0;
+
   const icon =
     nextHit.kind === "boss" ? (
       <Swords className="h-5 w-5 text-rose-400" />
@@ -55,7 +61,28 @@ export function NextHitBanner({ nextHit, night }: NextHitBannerProps) {
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-2">
+      <div className="flex flex-wrap shrink-0 items-center gap-2">
+        {nextGear && (
+          <span
+            className={`inline-flex items-center gap-1.5 rounded border-2 px-2.5 py-1 font-retro text-[11px] font-bold shadow ${
+              unlocksNow
+                ? "border-emerald-900 bg-emerald-700 text-emerald-50"
+                : "border-[#4a2511] bg-[#3a2417] text-amber-200"
+            }`}
+          >
+            <PixelGearIcon artKey={nextGear.artKey} locked={!unlocksNow} className="h-4 w-4 shrink-0" />
+            {unlocksNow ? (
+              <>
+                <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+                UNLOCKS {nextGear.name.toUpperCase()}!
+              </>
+            ) : (
+              <span>
+                {remainingAfterHit} XP left → {nextGear.name}
+              </span>
+            )}
+          </span>
+        )}
         {nextHit.bossDamage > 0 && (
           <span className="rounded border-2 border-red-950 bg-red-800 px-3 py-1.5 font-retro text-xs font-bold text-amber-100 shadow">
             -{nextHit.bossDamage} BOSS HP

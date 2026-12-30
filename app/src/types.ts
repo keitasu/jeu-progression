@@ -7,6 +7,13 @@ export interface DomainStat {
   valeur: number;
 }
 
+export interface SubtaskItem {
+  id: string;
+  texte: string;
+  xp: number;
+  faite: boolean;
+}
+
 export interface QuestItem {
   id: string;
   texte: string;
@@ -14,6 +21,9 @@ export interface QuestItem {
   xp: number;
   faite: boolean;
   bossDamage: number;
+  subtasks?: SubtaskItem[];
+  subtasksDone?: number;
+  subtasksTotal?: number;
 }
 
 export interface BossInfo {

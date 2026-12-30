@@ -88,7 +88,7 @@ export default function App() {
         {state && (
           <>
             <ArenaStage state={state} night={night} onToggleNight={() => setNight((n) => !n)} />
-            <NextHitBanner nextHit={state.nextHit} night={night} />
+            <NextHitBanner nextHit={state.nextHit} totalXp={state.total} night={night} />
 
             {/* Stardew Wooden Game-Menu Tabs */}
             <nav className="flex flex-wrap gap-2.5" aria-label="Game Menu">

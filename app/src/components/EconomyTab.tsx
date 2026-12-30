@@ -5,6 +5,7 @@ import {
   levelFromTotalXp,
   type ProgressionState,
 } from "../types";
+import { ARMORY_GEAR, PixelGearIcon } from "../gear";
 import { PixelFrame } from "./PixelFrame";
 
 interface EconomyTabProps {
@@ -14,17 +15,34 @@ interface EconomyTabProps {
 
 export function EconomyTab({ state, night }: EconomyTabProps) {
   const openQuests = state.quetes.filter((q) => !q.faite);
+  const [simSubIds, setSimSubIds] = useState<string[]>([]);
   const [simQuestIds, setSimQuestIds] = useState<string[]>([]);
   const [simCommits, setSimCommits] = useState(0);
   const [simApps, setSimApps] = useState(0);
   const [simDrills, setSimDrills] = useState(0);
   const [simBoss, setSimBoss] = useState(false);
 
+  const toggleSubtask = (subId: string) => {
+    setSimSubIds((prev) => (prev.includes(subId) ? prev.filter((x) => x !== subId) : [...prev, subId]));
+  };
+
   const toggleQuest = (id: string) => {
+    const q = openQuests.find((x) => x.id === id);
+    const openSubs = (q?.subtasks ?? []).filter((st) => !st.faite);
+    if (openSubs.length > 0) {
+      const allSelected = openSubs.every((st) => simSubIds.includes(st.id));
+      if (allSelected) {
+        setSimSubIds((prev) => prev.filter((x) => !openSubs.some((st) => st.id === x)));
+      } else {
+        setSimSubIds((prev) => [...new Set([...prev, ...openSubs.map((st) => st.id)])]);
+      }
+      return;
+    }
     setSimQuestIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   };
 
   const resetSim = () => {
+    setSimSubIds([]);
     setSimQuestIds([]);
     setSimCommits(0);
     setSimApps(0);
@@ -33,9 +51,30 @@ export function EconomyTab({ state, night }: EconomyTabProps) {
   };
 
   const sim = useMemo(() => {
-    const questXp = openQuests
-      .filter((q) => simQuestIds.includes(q.id))
-      .reduce((sum, q) => sum + q.xp, 0);
+    let questXp = 0;
+    let totalProgress = 0;
+    for (const q of state.quetes) {
+      if (q.faite) {
+        totalProgress += 1;
+        continue;
+      }
+      const subs = q.subtasks ?? [];
+      if (subs.length > 0) {
+        let doneSubs = 0;
+        for (const st of subs) {
+          if (st.faite) doneSubs++;
+          else if (simSubIds.includes(st.id)) {
+            doneSubs++;
+            questXp += st.xp;
+          }
+        }
+        totalProgress += doneSubs / subs.length;
+      } else if (simQuestIds.includes(q.id)) {
+        questXp += q.xp;
+        totalProgress += 1;
+      }
+    }
+
     const addedXp =
       questXp +
       simCommits * state.xpRules.commit +
@@ -48,14 +87,16 @@ export function EconomyTab({ state, night }: EconomyTabProps) {
     const projTier = getHeroTier(proj.niveau);
     const currentTier = getHeroTier(state.niveau);
 
-    const doneNow = state.quetes.filter((q) => q.faite).length;
-    const projectedDone = doneNow + simQuestIds.length;
     const projectedBossHp =
       state.boss.battu || simBoss
         ? 0
         : state.quetes.length
-          ? 100 - Math.round((80 * projectedDone) / state.quetes.length)
+          ? 100 - Math.round((80 * totalProgress) / state.quetes.length)
           : 100;
+
+    const newlyUnlockedGear = ARMORY_GEAR.filter(
+      (g) => g.xpRequired > state.total && g.xpRequired <= projectedTotal,
+    );
 
     return {
       addedXp,
@@ -65,8 +106,9 @@ export function EconomyTab({ state, night }: EconomyTabProps) {
       tierUpgraded: projTier.tier > currentTier.tier,
       leveledUp: proj.niveau > state.niveau,
       projectedBossHp,
+      newlyUnlockedGear,
     };
-  }, [openQuests, simQuestIds, simCommits, simApps, simDrills, simBoss, state]);
+  }, [simSubIds, simQuestIds, simCommits, simApps, simDrills, simBoss, state]);
 
   const rules = [
     { action: "OptiCare Git Commit", xp: `+${state.xpRules.commit} XP`, cap: `Max ${state.xpRules.maxCommitsPerDay}/day (auto-tracked)` },
@@ -114,31 +156,63 @@ export function EconomyTab({ state, night }: EconomyTabProps) {
           {/* Controls */}
           <div className="space-y-3">
             <div className="text-xs font-bold uppercase tracking-wider opacity-75">
-              1. Toggle Remaining Week {state.boss.n} Quests
+              1. Toggle Week {state.boss.n} Quests or Individual Subtasks
             </div>
-            <div className="space-y-1.5">
+            <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
               {openQuests.map((q) => {
-                const checked = simQuestIds.includes(q.id);
+                const openSubs = (q.subtasks ?? []).filter((st) => !st.faite);
+                const checked =
+                  openSubs.length > 0
+                    ? openSubs.every((st) => simSubIds.includes(st.id))
+                    : simQuestIds.includes(q.id);
                 return (
-                  <label
+                  <div
                     key={q.id}
-                    className={`flex cursor-pointer items-center justify-between gap-2 rounded p-2 text-xs ${
-                      night ? "stardew-inset-dark" : "stardew-inset"
-                    } ${checked ? "ring-2 ring-emerald-500" : ""}`}
+                    className={`rounded p-2 text-xs ${night ? "stardew-inset-dark" : "stardew-inset"} ${
+                      checked ? "ring-2 ring-emerald-500" : ""
+                    }`}
                   >
-                    <span className="flex items-center gap-2 font-bold">
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => toggleQuest(q.id)}
-                        className="h-4 w-4 accent-emerald-600"
-                      />
-                      {q.texte}
-                    </span>
-                    <span className="shrink-0 font-mono font-bold text-amber-600 dark:text-amber-300">
-                      +{q.xp} XP
-                    </span>
-                  </label>
+                    <label className="flex cursor-pointer items-center justify-between gap-2">
+                      <span className="flex items-center gap-2 font-bold">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleQuest(q.id)}
+                          className="h-4 w-4 accent-emerald-600"
+                        />
+                        {q.texte}
+                      </span>
+                      <span className="shrink-0 font-mono font-bold text-amber-600 dark:text-amber-300">
+                        +{q.xp} XP
+                      </span>
+                    </label>
+                    {openSubs.length > 0 && (
+                      <div className="mt-1.5 ml-6 space-y-1 border-l border-[#b88a4a]/45 pl-2.5">
+                        {openSubs.map((st) => {
+                          const subChecked = simSubIds.includes(st.id);
+                          return (
+                            <label
+                              key={st.id}
+                              className="flex cursor-pointer items-center justify-between gap-2 text-[11px] opacity-90 hover:opacity-100"
+                            >
+                              <span className="flex items-center gap-1.5">
+                                <input
+                                  type="checkbox"
+                                  checked={subChecked}
+                                  onChange={() => toggleSubtask(st.id)}
+                                  className="h-3.5 w-3.5 accent-emerald-500"
+                                />
+                                {st.texte}
+                              </span>
+                              <span className="shrink-0 font-mono font-bold text-emerald-600 dark:text-emerald-300">
+                                +{st.xp}
+                              </span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
                 );
               })}
               {openQuests.length === 0 && (
@@ -233,6 +307,25 @@ export function EconomyTab({ state, night }: EconomyTabProps) {
                 </span>
                 <span>Boss HP: {sim.projectedBossHp}/100</span>
               </div>
+
+              {sim.newlyUnlockedGear.length > 0 && (
+                <div className="mt-3 rounded border border-amber-400/50 bg-amber-950/50 p-2.5 text-xs">
+                  <div className="font-retro text-[10px] font-bold uppercase text-amber-300">
+                    New Gear Unlocked ({sim.newlyUnlockedGear.length})
+                  </div>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    {sim.newlyUnlockedGear.map((g) => (
+                      <span
+                        key={g.id}
+                        className="inline-flex items-center gap-1 rounded border border-amber-400/50 bg-[#2d1a0d] px-2 py-0.5 font-bold text-amber-100"
+                      >
+                        <PixelGearIcon artKey={g.artKey} className="h-4 w-4" />
+                        {g.name}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {(sim.leveledUp || sim.tierUpgraded) && (
                 <div className="mt-3 flex items-center gap-2 rounded border border-emerald-500/60 bg-emerald-950/70 p-2.5 text-xs text-emerald-200">

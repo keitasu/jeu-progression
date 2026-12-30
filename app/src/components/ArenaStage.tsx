@@ -7,6 +7,15 @@ import {
   xpForLevel,
   type ProgressionState,
 } from "../types";
+import {
+  ARMORY_GEAR,
+  PixelGearIcon,
+  getEquippedBySlot,
+  getNextGearUnlock,
+  getUnlockedGear,
+  rarityStyle,
+  type GearSlot,
+} from "../gear";
 
 const AMBIENT_MOTES = [
   { left: "14%", bottom: "26%", size: 5, dur: "6.5s", delay: "0s" },
@@ -46,7 +55,13 @@ export function ArenaStage({ state, night, onToggleNight }: ArenaStageProps) {
   const doneQuests = state.quetes.filter((q) => q.faite).length;
 
   const xpToNextTier = nextTier ? Math.max(0, xpForLevel(nextTier.minLevel) - state.total) : 0;
-  const xpToNextLevel = Math.max(0, state.palier - state.reste);
+  const nextGear = getNextGearUnlock(state.total);
+  const unlockedGear = getUnlockedGear(state.total);
+  const equipped = getEquippedBySlot(state.total);
+  const prevGearXp = unlockedGear.length > 0 ? unlockedGear[unlockedGear.length - 1].xpRequired : 0;
+  const gearPct = nextGear
+    ? Math.min(100, Math.max(6, Math.round(((state.total - prevGearXp) / Math.max(1, nextGear.xpRequired - prevGearXp)) * 100)))
+    : 100;
   const nextHitDmg = state.nextHit.bossDamage > 0 ? `-${state.nextHit.bossDamage} HP` : `+${state.nextHit.xp} XP`;
 
   const triggerPreviewStrike = () => {
@@ -175,21 +190,63 @@ export function ArenaStage({ state, night, onToggleNight }: ArenaStageProps) {
             </div>
           </div>
 
-          {/* Transparent Next Unlock Callout (Zeigarnik Motivation Hook) */}
+          {/* Equipped 4-Slot Gear Loadout + Next Micro-Unlock Bar */}
           <div className={`mt-3 rounded p-2.5 text-xs ${night ? "stardew-inset-dark" : "stardew-inset"}`}>
-            <div className="font-retro text-[10px] font-bold uppercase tracking-wider opacity-75">
-              Next Unlock
+            <div className="flex items-center justify-between font-retro text-[10px] font-bold uppercase tracking-wider opacity-80">
+              <span>Equipped Gear</span>
+              <span>
+                {unlockedGear.length}/{ARMORY_GEAR.length} unlocked
+              </span>
             </div>
-            <div className="mt-0.5 font-bold">
-              {xpToNextLevel} XP to Level {state.niveau + 1}
+
+            <div className="mt-1.5 grid grid-cols-4 gap-1.5">
+              {(["weapon", "shield", "armor", "relic"] as GearSlot[]).map((slot) => {
+                const item = equipped[slot];
+                return (
+                  <div
+                    key={slot}
+                    title={item ? `${item.name} — ${item.perk}` : `Empty ${slot} slot`}
+                    className={`flex flex-col items-center justify-center rounded border-2 p-1 ${
+                      item ? rarityStyle(item.rarity) : "border-dashed border-[#8b5426]/45 bg-black/10 opacity-55"
+                    }`}
+                  >
+                    {item ? (
+                      <PixelGearIcon artKey={item.artKey} className="h-7 w-7" />
+                    ) : (
+                      <span className="flex h-7 items-center font-retro text-[9px] uppercase">
+                        {slot.slice(0, 3)}
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
             </div>
-            {nextTier ? (
-              <div className={`mt-0.5 text-[11px] ${night ? "text-amber-300" : "text-amber-900"}`}>
-                {xpToNextTier} XP to Lv.{nextTier.minLevel} → <strong>Tier {nextTier.tier}: {nextTier.title}</strong>
+
+            {nextGear ? (
+              <div className="mt-2 border-t border-[#b88a4a]/35 pt-2">
+                <div className="flex items-center justify-between gap-1.5">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <PixelGearIcon artKey={nextGear.artKey} locked className="h-5 w-5 shrink-0" />
+                    <span className="truncate font-bold">{nextGear.name}</span>
+                  </div>
+                  <span className="shrink-0 font-mono text-[11px] font-bold text-amber-600 dark:text-amber-300">
+                    {nextGear.xpRequired - state.total} XP
+                  </span>
+                </div>
+                <div className="pixel-bar-track mt-1 h-2.5 rounded-sm">
+                  <div
+                    className="h-full bg-gradient-to-r from-emerald-600 to-cyan-400 transition-all duration-500"
+                    style={{ width: `${gearPct}%` }}
+                  />
+                </div>
               </div>
             ) : (
-              <div className="mt-0.5 text-[11px] text-emerald-600 font-bold">
-                Max Hero Tier Unlocked!
+              <div className="mt-2 text-[11px] font-bold text-emerald-500">All 16 Armory Relics Unlocked!</div>
+            )}
+
+            {nextTier && (
+              <div className={`mt-1.5 text-[10px] opacity-80 ${night ? "text-amber-200" : "text-amber-950"}`}>
+                Major Evolution: <strong>{xpToNextTier} XP</strong> → Tier {nextTier.tier} ({nextTier.title})
               </div>
             )}
           </div>

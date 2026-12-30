@@ -6,6 +6,7 @@ import {
   xpForLevel,
   type ProgressionState,
 } from "../types";
+import { ARMORY_GEAR, PixelGearIcon, rarityStyle } from "../gear";
 import { PixelFrame } from "./PixelFrame";
 
 interface SkillsTabProps {
@@ -213,6 +214,38 @@ export function SkillsTab({ state, night }: SkillsTabProps) {
 
                 <div className="font-pixel text-[11px]">{tier.title}</div>
                 <p className="mt-1.5 text-xs opacity-75">{tier.subtitle}</p>
+
+                {/* 4 Collectible Micro-Unlock Gear Pieces inside this Tier */}
+                <div className="mt-3 w-full border-t border-[#b88a4a]/40 pt-2.5 text-left">
+                  <div className="mb-1.5 flex items-center justify-between font-retro text-[9px] font-bold uppercase opacity-75">
+                    <span>Tier {tier.tier} Gear Set</span>
+                    <span>
+                      {ARMORY_GEAR.filter((g) => g.tier === tier.tier && state.total >= g.xpRequired).length}/4
+                    </span>
+                  </div>
+                  <div className="space-y-1">
+                    {ARMORY_GEAR.filter((g) => g.tier === tier.tier).map((g) => {
+                      const hasGear = state.total >= g.xpRequired;
+                      return (
+                        <div
+                          key={g.id}
+                          title={`${g.name}: ${g.perk}`}
+                          className={`flex items-center justify-between gap-1.5 rounded border px-1.5 py-1 text-[11px] ${
+                            hasGear ? rarityStyle(g.rarity) : "border-[#8b5426]/35 bg-black/10 opacity-65"
+                          }`}
+                        >
+                          <span className="flex items-center gap-1.5 min-w-0">
+                            <PixelGearIcon artKey={g.artKey} locked={!hasGear} className="h-5 w-5 shrink-0" />
+                            <span className="truncate font-bold">{g.name}</span>
+                          </span>
+                          <span className="shrink-0 font-mono text-[10px]">
+                            {hasGear ? "✓" : `${g.xpRequired} XP`}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
             );
           })}
