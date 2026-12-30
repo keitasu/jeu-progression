@@ -241,7 +241,7 @@ export function ArenaStage({ state, night, onToggleNight }: ArenaStageProps) {
                 </div>
               </div>
             ) : (
-              <div className="mt-2 text-[11px] font-bold text-emerald-500">All 16 Armory Relics Unlocked!</div>
+              <div className="mt-2 text-[11px] font-bold text-emerald-500">All {ARMORY_GEAR.length} Armory Relics Unlocked!</div>
             )}
 
             {nextTier && (
