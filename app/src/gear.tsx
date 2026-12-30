@@ -265,29 +265,29 @@ const GEAR_SPRITES = {
 };
 
 export const ARMORY_GEAR: GearItem[] = [
-  // Tier 1 Set (Initiate's Kit: 0 -> 500 XP)
+  // Tier 1 Set (Initiate's Kit: 0 -> 1,400 XP)
   { id: "g-notebook", tier: 1, slot: "relic", name: "Oak Training Notebook", xpRequired: 100, rarity: "common", perk: "Started the daily habit", artKey: "notebook" },
   { id: "g-dagger", tier: 1, slot: "weapon", name: "Starter Code Dagger", xpRequired: 250, rarity: "common", perk: "Completed Baseline Exam", artKey: "dagger" },
   { id: "g-buckler", tier: 1, slot: "shield", name: "Debugger's Buckler", xpRequired: 350, rarity: "uncommon", perk: "Blocks duplicate-bug errors", artKey: "buckler" },
-  { id: "g-hood", tier: 1, slot: "armor", name: "Emerald Scout Hood", xpRequired: 450, rarity: "uncommon", perk: "Ready for Tier 2 Evolution", artKey: "hood" },
+  { id: "g-hood", tier: 1, slot: "armor", name: "Emerald Scout Hood", xpRequired: 800, rarity: "uncommon", perk: "Cleared Week 1 Mini-Boss & core drills", artKey: "hood" },
 
-  // Tier 2 Set (Apprentice's Arsenal: 500 -> 1400 XP)
-  { id: "g-cyan-blade", tier: 2, slot: "weapon", name: "Cyan Code Blade", xpRequired: 550, rarity: "rare", perk: "Slices cleanly through CRUD & RxJS", artKey: "cyanBlade" },
-  { id: "g-null-shield", tier: 2, slot: "shield", name: "Null-Guard Shield", xpRequired: 750, rarity: "rare", perk: "Deflects NullPointer & 404 traps", artKey: "nullShield" },
-  { id: "g-belt", tier: 2, slot: "armor", name: "Traveler's Utility Belt", xpRequired: 1000, rarity: "rare", perk: "Carries SQL & Git mastery tools", artKey: "belt" },
-  { id: "g-compass", tier: 2, slot: "relic", name: "Compass of Recall", xpRequired: 1250, rarity: "rare", perk: "Locks in 7-day spaced repetition", artKey: "compass" },
+  // Tier 2 Set (Apprentice's Arsenal: 1,400 -> 3,500 XP)
+  { id: "g-cyan-blade", tier: 2, slot: "weapon", name: "Cyan Code Blade", xpRequired: 1500, rarity: "rare", perk: "Slices cleanly through CRUD & RxJS", artKey: "cyanBlade" },
+  { id: "g-null-shield", tier: 2, slot: "shield", name: "Null-Guard Shield", xpRequired: 2000, rarity: "rare", perk: "Deflects NullPointer & 404 traps", artKey: "nullShield" },
+  { id: "g-belt", tier: 2, slot: "armor", name: "Traveler's Utility Belt", xpRequired: 2500, rarity: "rare", perk: "Carries SQL & Git mastery tools", artKey: "belt" },
+  { id: "g-compass", tier: 2, slot: "relic", name: "Compass of Recall", xpRequired: 3000, rarity: "rare", perk: "Locks in 7-day spaced repetition", artKey: "compass" },
 
-  // Tier 3 Set (Full-Stack Knight Regalia: 1400 -> 3500 XP)
-  { id: "g-claymore", tier: 3, slot: "weapon", name: "Spring-Forged Claymore", xpRequired: 1600, rarity: "epic", perk: "Cleaves complex APIs & relations", artKey: "claymore" },
-  { id: "g-jwt-aegis", tier: 3, slot: "shield", name: "JWT Ward Aegis", xpRequired: 1950, rarity: "epic", perk: "Enforces 401/403 & BCrypt defense", artKey: "jwtAegis" },
-  { id: "g-pauldrons", tier: 3, slot: "armor", name: "Docker Plate Pauldrons", xpRequired: 2400, rarity: "epic", perk: "Containerized production armor", artKey: "pauldrons" },
-  { id: "g-tome", tier: 3, slot: "relic", name: "Mockito Tome of Proof", xpRequired: 2950, rarity: "epic", perk: "Proves service logic with tests", artKey: "tome" },
+  // Tier 3 Set (Full-Stack Knight Regalia: 3,500 -> 5,400 XP)
+  { id: "g-claymore", tier: 3, slot: "weapon", name: "Spring-Forged Claymore", xpRequired: 3700, rarity: "epic", perk: "Cleaves complex APIs & relations", artKey: "claymore" },
+  { id: "g-jwt-aegis", tier: 3, slot: "shield", name: "JWT Ward Aegis", xpRequired: 4200, rarity: "epic", perk: "Enforces 401/403 & BCrypt defense", artKey: "jwtAegis" },
+  { id: "g-pauldrons", tier: 3, slot: "armor", name: "Docker Plate Pauldrons", xpRequired: 4700, rarity: "epic", perk: "Containerized production armor", artKey: "pauldrons" },
+  { id: "g-tome", tier: 3, slot: "relic", name: "Mockito Tome of Proof", xpRequired: 5100, rarity: "epic", perk: "Proves service logic with tests", artKey: "tome" },
 
-  // Tier 4 Set (Hireable Champion Relics: 3500+ XP)
-  { id: "g-greatsword", tier: 4, slot: "weapon", name: "Runic Master Greatsword", xpRequired: 3500, rarity: "legendary", perk: "Full-Stack & AI mastery unlocked", artKey: "greatsword" },
-  { id: "g-laurel", tier: 4, slot: "armor", name: "Golden Laurel Circlet", xpRequired: 4000, rarity: "legendary", perk: "Crown of unbroken consistency", artKey: "laurel" },
-  { id: "g-wisp", tier: 4, slot: "shield", name: "Luminous Wisp Familiar", xpRequired: 4500, rarity: "legendary", perk: "Companion of elite craftsmanship", artKey: "wisp" },
-  { id: "g-seal", tier: 4, slot: "relic", name: "Signed Offer Seal", xpRequired: 5200, rarity: "legendary", perk: "Defeated The Hiring Manager", artKey: "seal" },
+  // Tier 4 Set (Hireable Champion Relics: 5,400+ XP)
+  { id: "g-greatsword", tier: 4, slot: "weapon", name: "Runic Master Greatsword", xpRequired: 5400, rarity: "legendary", perk: "Full-Stack & AI mastery unlocked", artKey: "greatsword" },
+  { id: "g-laurel", tier: 4, slot: "armor", name: "Golden Laurel Circlet", xpRequired: 5800, rarity: "legendary", perk: "Crown of unbroken consistency", artKey: "laurel" },
+  { id: "g-wisp", tier: 4, slot: "shield", name: "Luminous Wisp Familiar", xpRequired: 6200, rarity: "legendary", perk: "Companion of elite craftsmanship", artKey: "wisp" },
+  { id: "g-seal", tier: 4, slot: "relic", name: "Signed Offer Seal", xpRequired: 6800, rarity: "legendary", perk: "Defeated The Hiring Manager", artKey: "seal" },
 ];
 
 export function getUnlockedGear(totalXp: number): GearItem[] {
