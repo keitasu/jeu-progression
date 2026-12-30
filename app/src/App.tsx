@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { BarChart3, Coins, RefreshCw, Skull, Swords, Volume2, VolumeX } from "lucide-react";
+import { BarChart3, Coins, Flame, Lock, RefreshCw, Skull, Swords, Volume2, VolumeX } from "lucide-react";
 import { useProgression } from "./hooks/useProgression";
 import { ArenaStage } from "./components/ArenaStage";
 import { NextHitBanner } from "./components/NextHitBanner";
@@ -7,6 +7,7 @@ import { QuestsTab } from "./components/QuestsTab";
 import { SkillsTab } from "./components/SkillsTab";
 import { BossRoadmapTab } from "./components/BossRoadmapTab";
 import { EconomyTab } from "./components/EconomyTab";
+import { ChallengesTab } from "./components/ChallengesTab";
 import {
   CelebrationModal,
   computeCelebration,
@@ -17,7 +18,7 @@ import { buildChronicle } from "./achievements";
 import { PixelGearIcon } from "./gear";
 import { isSfxMuted, playTabClick, setSfxMuted } from "./sound";
 
-type TabId = "quests" | "skills" | "bosses" | "economy";
+type TabId = "quests" | "skills" | "bosses" | "economy" | "challenges";
 
 const LAST_XP_KEY = "keitasu_rpg_last_seen_xp";
 
@@ -73,11 +74,21 @@ export default function App() {
     if (!next) playTabClick();
   };
 
-  const tabs: { id: TabId; label: string; icon: typeof Swords }[] = [
+  const challengesUnlocked = Boolean(
+    state?.semaines[0]?.miniBosses.find((m) => m.id === "mb-1a")?.battu,
+  );
+
+  const tabs: { id: TabId; label: string; icon: typeof Swords; locked?: boolean }[] = [
     { id: "quests", label: "Today & Quests", icon: Swords },
     { id: "skills", label: "Skills & Evolution", icon: BarChart3 },
     { id: "bosses", label: "Bosses & Exams", icon: Skull },
     { id: "economy", label: "XP Economy & Simulator", icon: Coins },
+    {
+      id: "challenges",
+      label: "Challenges & Bounties",
+      icon: challengesUnlocked ? Flame : Lock,
+      locked: !challengesUnlocked,
+    },
   ];
 
   return (
@@ -189,13 +200,22 @@ export default function App() {
                     className={`stardew-tab inline-flex items-center gap-2 rounded px-4 py-2.5 font-retro text-xs font-bold uppercase tracking-wide ${
                       active
                         ? "bg-[#2d1a0d] text-amber-300"
-                        : night
-                          ? "bg-[#3a2417] text-[#f6e7c8] hover:bg-[#4a2e1d]"
-                          : "bg-[#f5e3bc] text-[#2d1a0d] hover:bg-[#fff0cf]"
+                        : t.locked
+                          ? night
+                            ? "bg-[#2b1a12] text-amber-200/75 opacity-85 hover:opacity-100"
+                            : "bg-[#d8c196] text-[#4a2511]/85 opacity-85 hover:opacity-100"
+                          : night
+                            ? "bg-[#3a2417] text-[#f6e7c8] hover:bg-[#4a2e1d]"
+                            : "bg-[#f5e3bc] text-[#2d1a0d] hover:bg-[#fff0cf]"
                     }`}
                   >
                     <Icon className="h-4 w-4" />
                     {t.label}
+                    {t.locked && (
+                      <span className="rounded bg-[#2d1a0d] px-1.5 py-0.5 font-mono text-[9px] text-amber-300">
+                        LOCKED
+                      </span>
+                    )}
                   </button>
                 );
               })}
@@ -207,6 +227,13 @@ export default function App() {
               {tab === "skills" && <SkillsTab state={state} night={night} />}
               {tab === "bosses" && <BossRoadmapTab state={state} night={night} />}
               {tab === "economy" && <EconomyTab state={state} night={night} />}
+              {tab === "challenges" && (
+                <ChallengesTab
+                  state={state}
+                  night={night}
+                  onGoToQuests={() => setTab("quests")}
+                />
+              )}
             </main>
           </>
         )}
