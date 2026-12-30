@@ -38,8 +38,12 @@ Updated on **2026-12-30** per Abderrahim's explicit priority:
   - 4 unique Hero silhouettes (*Bug Hunter*, *API Ranger*, *Systems Vanguard*, *Architecture Paladin*).
   - 6 unique Mini-Boss silhouettes (*Key Imp*, *Double-Book Mimic*, *Cipher Specter*, *Mock Jester*, *Pipeline Gremlin*, *Whiteboard Owl*).
 
-### Phase 2 — *The Score* Playful Mechanics *(Unlocks after defeating Mini-Boss #1: The Glitch Beetle)*
+### Phase 2 — *The Score* Playful Mechanics & Coding Exercises *(Unlocks after defeating Mini-Boss #1: The Glitch Beetle)*
 - **Voluntary Striving-Play Daily Bounties:** 1 optional, zero-penalty challenge card per day (e.g., *L0 Zero-Hint Solve*, *10-Min Speedrun Rebuild*, *Cold 60s Architecture Pitch*).
+- **LeetCode & Code-Puzzle Integration:**
+  - Auto-sync accepted solves by LeetCode username (or Coach-verified solves + 1-sentence time/space complexity defense to prevent Value Capture).
+  - Tiered XP dopamine hits: **Easy (`+35 XP`)**, **Medium (`+75 XP`)**, **Hard (`+140 XP`)** → maps to `Spring Boot` / Java DSA skill bar + dedicated Chronicle achievements (*First AC*, *10 Solved*, *Medium Slayer*, *7-Day LeetCode Streak*).
+  - Real-world **Bug Hunt Challenges** (short broken Spring/Angular/SQL snippets to diagnose & patch cold for instant dopamine).
 - **Critical Hits (`1.25x XP`):** Earned for first-try rebuild drills or L0 zero-hint subtask completions, with a golden `CRIT!` pop in the ledger.
 - **Bestiary Lore Pages in the Chronicle:** Every slain Mini-Boss & Major Boss unlocks a funny, memorable lore card immortalizing the exact real bug/concept you defeated.
 - **Animated XP Count-Up:** Smooth ticking XP bar fill when new progress lands.
