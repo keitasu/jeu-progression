@@ -54,3 +54,11 @@ Goal: turn Abderrahim into an **unmistakably hireable Full-Stack & AI Software E
 ## Automatic XP Sources (`jeu.mjs`)
 1. `F:/CDI/OptiCare` Git commits (`10 XP`, capped at `3/day` → `Testing / DevOps`).
 2. `E:/personal-workspace/candidatures/suivi.csv` sent applications (`statut = envoyée`, `20 XP`, capped at `3/day` → `Career / Pitch`).
+
+---
+
+## Fun-First Game Philosophy (*The Score* by C. Thi Nguyen)
+- **Top Priority:** Make the learning grind genuinely **FUN, playful, and motivating** — never a joyless bureaucratic cage.
+- **Striving Play > Achievement Play:** Celebrate joyful struggle (voluntary zero-penalty Bounties, speedrun drills, L0 zero-hint Crit hits, Boss Bestiary lore) rather than treating XP as a stressful grade.
+- **Anti-Value-Capture:** XP only serves real engineering craft — never reward empty busywork, and run a 60-second **"Check Your Game"** check-in every Sunday so Abderrahim always owns the rules.
+- **Future Roadmap & Coach Reminders:** Full phased feature plan lives in `docs/rpg-future-roadmap.md`. Whenever Abderrahim clears a milestone (starting with Mini-Boss #1: *The Glitch Beetle*), proactively remind him which new game feature he just unlocked to build next!

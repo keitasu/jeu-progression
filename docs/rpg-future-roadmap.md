@@ -1,44 +1,69 @@
-# Keitasu RPG — Future Long-Term Fundamentals Roadmap
+# Keitasu RPG — Master Design Philosophy & Feature Roadmap
 
-Saved on **2026-12-30** per Abderrahim's request so we keep track of all 6 long-term retention & engineering mechanics and unlock/build them deliberately as real milestones are earned (instead of drifting into productive procrastination).
+Updated on **2026-12-30** per Abderrahim's explicit priority:
 
----
-
-## The 6 Core Long-Term Mechanics
-
-### 1. Loot-Box Ceremonies & 16-Bit Web Audio Feedback *(v1 Shipped 2026-12-30!)*
-- Detect XP / gear / aura / tier deltas since last visit (`localStorage`) and trigger a real game ceremony on arrival:
-  - Soft retro Web Audio synth chimes (tab click, sword slash, coin tick, unlock fanfare, level-up fanfare) with a mute toggle.
-  - Automatic Hero Slash + Boss Recoil + micro-shake + golden hit sparks.
-  - Pixel Loot-Unlock Celebration Modal listing newly unlocked gear, auras, titles, and levels.
-- **Future v2 idea:** Animated XP bar count-up from old XP to new XP on arrival.
-
-### 2. Variable Rewards, Critical Hits & Streak Freeze Shields
-- **Critical Hits (`1.25x XP`):** Triggered when Abderrahim passes a closed-book rebuild drill on the first try or solves a coding subtask at Hint Level `L0` (zero hints).
-- **Streak Freeze Shields:** Earn 1 shield every 5 consecutive streak days so a chaotic/sick day doesn't wipe a multi-week streak and cause a rage-quit.
-- **Bonus Mystery Drops:** Rare surprise Camp Trophies or Guild Titles on streak milestones (7d, 14d, 30d).
-
-### 3. Visible "Skill Rust" (Gentle Loss Aversion)
-- If a spaced-repetition drill sits overdue for `> 3 days`, display a subtle **"Rusty"** badge on that skill domain bar.
-- Optional rule: active Boss regenerates `+5 HP` on Sunday if a Minimum Day is missed.
-- **Fast recovery guarantee:** One 15-minute closed-book drill immediately polishes the skill bar back to gleaming emerald and smashes the Boss HP back down.
-
-### 4. Multi-Season Campaign Architecture + Hall of Fame
-- Turn the tracker into durable **Seasons** so it never expires after Week 4:
-  - **Season 1:** *The OptiCare Forging* (Spring Boot + Angular + PostgreSQL + Security + Mockito + Docker + CI)
-  - **Season 2:** *The Interview Gauntlet* (System Design, DSA patterns, AI/RAG production pipelines, live technical screens)
-  - **Season 3:** *First 90 Days as a Hired Engineer* (production onboarding, PR mastery, architecture ownership)
-- **Hall of Fame / Exam Curve:** Historical chart of closed-book exam scores (`Exam 1: 26.1% -> Exam 2 -> Exam 3`) + Defeated Boss Bestiary with completion dates as concrete proof against imposter syndrome.
-
-### 5. Live Real-World Telemetry + "Boss Raid" Focus Mode
-- Auto-track commits across **all** active repos (`OptiCare`, `Klicka`, future portfolio repos).
-- Sync daily **Anki** review completion automatically (local Anki deck stats / export).
-- Built-in **25-minute "Boss Raid" Pomodoro Focus Timer** right inside the clearing (with optional subtle campfire/night ambience) so the RPG dashboard becomes the actual launchpad for deep work.
-
-### 6. Proof-of-Work Trophy Links
-- Link every defeated Mini-Boss and Major Boss directly to the real Git commit hashes, PR URLs, and closed-book exam reports that defeated it — turning the RPG history into a verifiable engineering mastery portfolio over 3–6 months.
+> **NORTH STAR PRIORITY: MAKE LEARNING FUN, FUN, FUN.**
+> Use real game-industry principles + C. Thi Nguyen's **_The Score: How to Stop Playing Somebody Else's Game_** so grinding real engineering mastery feels genuinely joyful, playful, and motivating — never a joyless bureaucratic chore.
 
 ---
 
-## Feature-Unlock Policy (Anti-Procrastination Rule)
-New major RPG mechanics are unlocked **as rewards for real-world milestones** (e.g., beating *The Glitch Beetle*, shipping OptiCare Week 1, or passing a 7-day drill mastery check).
+## Core Design Principles from C. Thi Nguyen's *The Score*
+
+1. **Striving Play Over Achievement Play (Joyful Friction):**
+   - People play great games for the *thrill of the struggle*, not just the final trophy.
+   - **How we apply it:** Offer voluntary, zero-penalty **Bounties & Challenge Modes** (e.g., *"Solve Bug #1 at L0 zero hints"*, *"10-min closed-book speedrun"*) where trying and failing costs nothing, while pulling it off earns a Crit flash, rare Lore, or Title.
+2. **Protect Against Value Capture (Score Serves Craft, Never Replaces It):**
+   - *Value capture* happens when a simplified number (XP, streaks, green squares) replaces real skill and curiosity.
+   - **How we apply it:** Zero XP for empty busywork. Every XP point is tied to real verifiable engineering craft (working code, closed-book recall, real job apps, real mock defense) — and Coach keeps sole authority over scoring.
+3. **Voluntary "Magic Circle" & Weekly "Check Your Game" Rule Check:**
+   - Games feel liberating because you can inspect and change the rules whenever a mechanic stops serving you.
+   - **How we apply it:** Every Sunday after the Boss review, run a 60-second **"Check Your Game"** check-in: *What felt fun this week? What felt like a tedious metric? Re-tune the rules so YOU own the game.*
+4. **Agential Playfulness (Multiple Modes of Play):**
+   - Switching how you engage keeps the brain fresh and prevents burnout on one repetitive loop.
+   - **How we apply it:** Let Abderrahim choose a session play-mode (**Bug-Slayer**, **Speedrun Drill**, **Explorer/Builder**, **Pitch/Story**) with matching micro-bounties and flavor.
+
+---
+
+## Staged Feature Implementation Schedule (Coach Tracks & Reminds!)
+
+### Phase 0 — Core RPG Foundation *(Shipped 2026-12-30)*
+- Stardew-grade React + Vite + Tailwind RPG dashboard synced live to real files (`xp.json`, `quetes.json`, `drills.json`, `flashcards.json`, `suivi.csv`, OptiCare Git).
+- 8-Tier multi-month Hero Evolution ladder + 24 sub-tier Armory Gear pieces + bite-sized quest subtasks.
+- 6 Unlockable Hero Auras, 6 Guild Titles, 4 Camp Trophies.
+- 16-bit Web Audio SFX, hit sparks, arena micro-shake, smooth HD-2D idle sway, Loot-Unlock Celebration Modal.
+- **The Grand Chronicle** leather-bound Achievement Book (48 live achievements across 6 ribbons including 12 Secret Feats).
+
+### Phase 1 — Zero-Duplicate Bespoke Pixel Art *(Auto-Scheduled after Nano Banana Cooldown)*
+- Generate 10 unique Nano Banana pixel sprites:
+  - 4 unique Hero silhouettes (*Bug Hunter*, *API Ranger*, *Systems Vanguard*, *Architecture Paladin*).
+  - 6 unique Mini-Boss silhouettes (*Key Imp*, *Double-Book Mimic*, *Cipher Specter*, *Mock Jester*, *Pipeline Gremlin*, *Whiteboard Owl*).
+
+### Phase 2 — *The Score* Playful Mechanics *(Unlocks after defeating Mini-Boss #1: The Glitch Beetle)*
+- **Voluntary Striving-Play Daily Bounties:** 1 optional, zero-penalty challenge card per day (e.g., *L0 Zero-Hint Solve*, *10-Min Speedrun Rebuild*, *Cold 60s Architecture Pitch*).
+- **Critical Hits (`1.25x XP`):** Earned for first-try rebuild drills or L0 zero-hint subtask completions, with a golden `CRIT!` pop in the ledger.
+- **Bestiary Lore Pages in the Chronicle:** Every slain Mini-Boss & Major Boss unlocks a funny, memorable lore card immortalizing the exact real bug/concept you defeated.
+- **Animated XP Count-Up:** Smooth ticking XP bar fill when new progress lands.
+
+### Phase 3 — Deep Habit Loops & Boss Raid Focus *(Unlocks after defeating Week 1 Boss: The Code Reviewer)*
+- **Built-In "Boss Raid" 25-Minute Focus Timer:** Launch deep-work sprints straight from the clearing with optional cozy campfire ambience.
+- **Streak Freeze Shields:** Earn 1 shield every 5 consecutive streak days to protect long streaks from sick/chaotic days without rage-quitting.
+- **Visible "Skill Rust" (Gentle Loss Aversion):** Overdue drills (>3 days) show a subtle "Rusty" badge on their domain bar — one 15-minute closed-book drill polishes it right back to emerald.
+
+### Phase 4 — Agency, Reflection & Live Telemetry *(Unlocks during Week 2–3)*
+- **Agential Session Modes:** Pick your session vibe (*Bug-Slayer*, *Speedrun Drill*, *Explorer*, *Pitch Mode*).
+- **Weekly "Check Your Game" Prompt (from *The Score*):** Quick rule-tuning reflection inside the Chronicle so metrics stay fun and never capture your motivation.
+- **Multi-Repo Git + Anki Live Telemetry:** Auto-track commits across `OptiCare`, `Klicka`, and future repos + sync daily Anki reviews.
+
+### Phase 5 — Career-Long Endgame *(Unlocks at Month 1 Graduation — OptiCare v1.0)*
+- **Multi-Season Campaign Architecture:**
+  - *Season 1:* The OptiCare Forging (Weeks 1–4)
+  - *Season 2:* The Interview Gauntlet (System Design, DSA, AI/RAG, Live Technical Screens)
+  - *Season 3:* First 90 Days as a Hired Engineer
+- **Hall of Fame & Exam Score Curve:** Visual chart of closed-book exam progress (`Exam 1: 26.1% -> Exam 2 -> Exam 3`) as concrete proof against imposter syndrome.
+- **Proof-of-Work Trophy Links:** Every defeated Boss links directly to the actual Git commits, PRs, and exam reports that killed it.
+
+---
+
+## Coach Reminder Protocol
+Whenever Abderrahim clears a milestone above (starting with **Mini-Boss #1: The Glitch Beetle**), Coach MUST proactively remind him:
+> *"You just unlocked Phase X of our RPG Roadmap! Ready to claim your feature upgrade from [rpg-future-roadmap.md]?"*
