@@ -159,6 +159,44 @@
   .tab-enter {
     animation: panelEnter 0.22s ease-out;
   }
+  .arena-shake {
+    animation: arenaShake 0.24s ease-out;
+  }
+  .hit-spark {
+    animation: hitSpark 0.48s ease-out forwards;
+  }
+  .trophy-flicker {
+    animation: trophyFlicker 2.4s ease-in-out infinite;
+  }
+  .modal-pop {
+    animation: modalPop 0.28s cubic-bezier(0.22, 1.15, 0.36, 1) forwards;
+  }
+  .confetti-drop {
+    animation: confettiDrop 1.7s ease-in forwards;
+  }
+
+  @keyframes arenaShake {
+    0%, 100% { transform: translate(0, 0); }
+    25% { transform: translate(-4px, 2px); }
+    50% { transform: translate(4px, -2px); }
+    75% { transform: translate(-2px, 1px); }
+  }
+  @keyframes hitSpark {
+    0% { opacity: 1; transform: translate(0, 0) scale(1); }
+    100% { opacity: 0; transform: translate(var(--sx, 18px), var(--sy, -18px)) scale(0.2); }
+  }
+  @keyframes trophyFlicker {
+    0%, 100% { box-shadow: 0 0 8px rgba(250, 204, 21, 0.35); }
+    50% { box-shadow: 0 0 14px rgba(251, 146, 60, 0.65); }
+  }
+  @keyframes modalPop {
+    0% { opacity: 0; transform: scale(0.86) translateY(12px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  @keyframes confettiDrop {
+    0% { opacity: 1; transform: translateY(-10px) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(340px) rotate(260deg); }
+  }
 
   @keyframes heroAlive {
     0%, 100% { transform: translateY(0) scale(1, 1); }

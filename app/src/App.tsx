@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BarChart3, Coins, RefreshCw, Skull, Swords } from "lucide-react";
+import { BarChart3, Coins, RefreshCw, Skull, Swords, Volume2, VolumeX } from "lucide-react";
 import { useProgression } from "./hooks/useProgression";
 import { ArenaStage } from "./components/ArenaStage";
 import { NextHitBanner } from "./components/NextHitBanner";
@@ -7,12 +7,22 @@ import { QuestsTab } from "./components/QuestsTab";
 import { SkillsTab } from "./components/SkillsTab";
 import { BossRoadmapTab } from "./components/BossRoadmapTab";
 import { EconomyTab } from "./components/EconomyTab";
+import {
+  CelebrationModal,
+  computeCelebration,
+  type CelebrationPayload,
+} from "./components/CelebrationModal";
+import { isSfxMuted, playTabClick, setSfxMuted } from "./sound";
 
 type TabId = "quests" | "skills" | "bosses" | "economy";
+
+const LAST_XP_KEY = "keitasu_rpg_last_seen_xp";
 
 export default function App() {
   const { state, error, lastSyncedAt, refresh } = useProgression();
   const [tab, setTab] = useState<TabId>("quests");
+  const [muted, setMuted] = useState<boolean>(() => isSfxMuted());
+  const [celebration, setCelebration] = useState<CelebrationPayload | null>(null);
   const [night, setNight] = useState<boolean>(() => {
     try {
       return localStorage.getItem("keitasu_rpg_night") === "1";
@@ -28,6 +38,35 @@ export default function App() {
       /* ignore */
     }
   }, [night]);
+
+  // Detect real XP / gear / tier unlocks whenever Coach logs new progress
+  useEffect(() => {
+    if (!state) return;
+    try {
+      const raw = localStorage.getItem(LAST_XP_KEY);
+      if (raw === null) {
+        localStorage.setItem(LAST_XP_KEY, String(state.total));
+        return;
+      }
+      const prevXp = Number(raw);
+      if (!Number.isNaN(prevXp) && state.total > prevXp) {
+        const payload = computeCelebration(prevXp, state);
+        if (payload) setCelebration(payload);
+        localStorage.setItem(LAST_XP_KEY, String(state.total));
+      } else if (Number.isNaN(prevXp) || state.total < prevXp) {
+        localStorage.setItem(LAST_XP_KEY, String(state.total));
+      }
+    } catch {
+      /* ignore */
+    }
+  }, [state]);
+
+  const toggleMute = () => {
+    const next = !muted;
+    setMuted(next);
+    setSfxMuted(next);
+    if (!next) playTabClick();
+  };
 
   const tabs: { id: TabId; label: string; icon: typeof Swords }[] = [
     { id: "quests", label: "Today & Quests", icon: Swords },
@@ -64,7 +103,19 @@ export default function App() {
             )}
             <button
               type="button"
-              onClick={() => void refresh()}
+              onClick={toggleMute}
+              title={muted ? "Unmute 16-bit Sound FX" : "Mute 16-bit Sound FX"}
+              className="stardew-tab inline-flex items-center gap-1.5 rounded bg-[#f5e3bc] px-2.5 py-1 font-retro text-[11px] font-bold text-[#2d1a0d] hover:bg-[#fff0cf]"
+            >
+              {muted ? <VolumeX className="h-3.5 w-3.5 text-rose-700" /> : <Volume2 className="h-3.5 w-3.5 text-emerald-700" />}
+              {muted ? "Muted" : "SFX"}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                playTabClick();
+                void refresh();
+              }}
               className="stardew-tab inline-flex items-center gap-1.5 rounded bg-[#f5e3bc] px-3 py-1 font-retro text-[11px] font-bold text-[#2d1a0d] hover:bg-[#fff0cf]"
             >
               <RefreshCw className="h-3.5 w-3.5" />
@@ -87,7 +138,14 @@ export default function App() {
 
         {state && (
           <>
-            <ArenaStage state={state} night={night} onToggleNight={() => setNight((n) => !n)} />
+            <ArenaStage
+              state={state}
+              night={night}
+              onToggleNight={() => {
+                playTabClick();
+                setNight((n) => !n);
+              }}
+            />
             <NextHitBanner nextHit={state.nextHit} totalXp={state.total} night={night} />
 
             {/* Stardew Wooden Game-Menu Tabs */}
@@ -99,7 +157,10 @@ export default function App() {
                   <button
                     key={t.id}
                     type="button"
-                    onClick={() => setTab(t.id)}
+                    onClick={() => {
+                      playTabClick();
+                      setTab(t.id);
+                    }}
                     className={`stardew-tab inline-flex items-center gap-2 rounded px-4 py-2.5 font-retro text-xs font-bold uppercase tracking-wide ${
                       active
                         ? "bg-[#2d1a0d] text-amber-300"
@@ -125,6 +186,10 @@ export default function App() {
           </>
         )}
       </div>
+
+      {celebration && (
+        <CelebrationModal payload={celebration} onClose={() => setCelebration(null)} />
+      )}
     </div>
   );
 }

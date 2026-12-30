@@ -22,6 +22,14 @@ import {
   HERO_TITLES,
   PixelTrophyIcon,
 } from "../cosmetics";
+import { playCoinTick, playSlashHit, playTabClick } from "../sound";
+
+const HIT_SPARKS = [
+  { sx: "-26px", sy: "-28px", color: "#fde047" },
+  { sx: "28px", sy: "-22px", color: "#67e8f9" },
+  { sx: "-22px", sy: "18px", color: "#fb923c" },
+  { sx: "24px", sy: "20px", color: "#fde047" },
+];
 
 const AMBIENT_MOTES = [
   { left: "14%", bottom: "26%", size: 5, dur: "6.5s", delay: "0s" },
@@ -77,6 +85,7 @@ export function ArenaStage({ state, night, onToggleNight }: ArenaStageProps) {
   const nextLockedTitle = HERO_TITLES.find((t) => !t.isUnlocked(state)) ?? null;
   const cycleTitle = () => {
     if (unlockedTitles.length <= 1) return;
+    playCoinTick();
     const idx = unlockedTitles.findIndex((t) => t.id === activeTitle.id);
     const next = unlockedTitles[(idx + 1) % unlockedTitles.length];
     setSelectedTitleId(next.id);
@@ -108,6 +117,7 @@ export function ArenaStage({ state, night, onToggleNight }: ArenaStageProps) {
 
   const triggerPreviewStrike = () => {
     if (lunging) return;
+    playSlashHit();
     setLunging(true);
     setPopKey((k) => k + 1);
     window.setTimeout(() => setBossHit(true), 210);
@@ -128,7 +138,7 @@ export function ArenaStage({ state, night, onToggleNight }: ArenaStageProps) {
 
   return (
     <section
-      className="relative overflow-hidden rounded-md border-4 border-[#4a2511]"
+      className={`relative overflow-hidden rounded-md border-4 border-[#4a2511] ${bossHit ? "arena-shake" : ""}`}
       style={{
         boxShadow:
           "inset 0 0 0 3px #d89c56, 0 10px 0 rgba(28, 14, 6, 0.35), 0 14px 28px rgba(0, 0, 0, 0.4)",
@@ -312,7 +322,11 @@ export function ArenaStage({ state, night, onToggleNight }: ArenaStageProps) {
                       key={aura.id}
                       type="button"
                       disabled={!unlocked}
-                      onClick={() => unlocked && setSelectedAuraId(aura.id)}
+                      onClick={() => {
+                        if (!unlocked) return;
+                        playCoinTick();
+                        setSelectedAuraId(aura.id);
+                      }}
                       title={
                         unlocked
                           ? `Equip ${aura.name} (${aura.unlockLabel})`
@@ -427,6 +441,20 @@ export function ArenaStage({ state, night, onToggleNight }: ArenaStageProps) {
                   >
                     {targetDefeated ? "CLEARED!" : nextHitDmg}
                   </span>
+                  {HIT_SPARKS.map((sp, i) => (
+                    <span
+                      key={`spark-${popKey}-${i}`}
+                      className="hit-spark pointer-events-none absolute left-1/2 top-1/2 z-20 h-2.5 w-2.5 rounded-sm"
+                      style={
+                        {
+                          backgroundColor: sp.color,
+                          "--sx": sp.sx,
+                          "--sy": sp.sy,
+                        } as CSSProperties
+                      }
+                      aria-hidden="true"
+                    />
+                  ))}
                 </>
               )}
 
@@ -482,7 +510,7 @@ export function ArenaStage({ state, night, onToggleNight }: ArenaStageProps) {
                     title={unlocked ? `${tr.name} — Unlocked!` : `Locked Camp Trophy: ${tr.name} (${tr.unlockLabel})`}
                     className={`flex h-8 w-8 items-center justify-center rounded border ${
                       unlocked
-                        ? "border-amber-400/70 bg-amber-500/15 shadow-[0_0_8px_rgba(250,204,21,0.3)]"
+                        ? "trophy-flicker border-amber-400/70 bg-amber-500/15"
                         : "border-dashed border-[#8b5426]/45 bg-black/25"
                     }`}
                   >
@@ -500,7 +528,10 @@ export function ArenaStage({ state, night, onToggleNight }: ArenaStageProps) {
             <div className="mb-2.5 grid grid-cols-2 gap-1 rounded border-2 border-[#4a2511] bg-[#2d1a0d]/85 p-1">
               <button
                 type="button"
-                onClick={() => setViewMode("mini")}
+                onClick={() => {
+                  playTabClick();
+                  setViewMode("mini");
+                }}
                 className={`rounded py-1 font-retro text-[10px] font-bold uppercase transition-colors ${
                   showingMini ? "bg-amber-400 text-[#2d1a0d]" : "text-amber-200/80 hover:text-amber-100"
                 }`}
@@ -509,7 +540,10 @@ export function ArenaStage({ state, night, onToggleNight }: ArenaStageProps) {
               </button>
               <button
                 type="button"
-                onClick={() => setViewMode("major")}
+                onClick={() => {
+                  playTabClick();
+                  setViewMode("major");
+                }}
                 className={`rounded py-1 font-retro text-[10px] font-bold uppercase transition-colors ${
                   !showingMini ? "bg-rose-600 text-white" : "text-amber-200/80 hover:text-amber-100"
                 }`}

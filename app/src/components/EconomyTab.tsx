@@ -6,6 +6,7 @@ import {
   type ProgressionState,
 } from "../types";
 import { ARMORY_GEAR, PixelGearIcon } from "../gear";
+import { playCoinTick, playTabClick } from "../sound";
 import { PixelFrame } from "./PixelFrame";
 
 interface EconomyTabProps {
@@ -23,10 +24,12 @@ export function EconomyTab({ state, night }: EconomyTabProps) {
   const [simBoss, setSimBoss] = useState(false);
 
   const toggleSubtask = (subId: string) => {
+    playCoinTick();
     setSimSubIds((prev) => (prev.includes(subId) ? prev.filter((x) => x !== subId) : [...prev, subId]));
   };
 
   const toggleQuest = (id: string) => {
+    playCoinTick();
     const q = openQuests.find((x) => x.id === id);
     const openSubs = (q?.subtasks ?? []).filter((st) => !st.faite);
     if (openSubs.length > 0) {
@@ -42,6 +45,7 @@ export function EconomyTab({ state, night }: EconomyTabProps) {
   };
 
   const resetSim = () => {
+    playTabClick();
     setSimSubIds([]);
     setSimQuestIds([]);
     setSimCommits(0);
