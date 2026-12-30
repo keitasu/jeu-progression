@@ -25,6 +25,20 @@ export interface BossInfo {
   pv: number;
 }
 
+export interface MiniBossInfo {
+  id: string;
+  nom: string;
+  sprite: string;
+  bonusXp: number;
+  quetes: string[];
+  quetesDone: number;
+  quetesTotal: number;
+  pv: number;
+  battu: boolean;
+  active: boolean;
+  locked: boolean;
+}
+
 export interface WeekSummary {
   n: number;
   boss: string;
@@ -37,6 +51,7 @@ export interface WeekSummary {
   quetesDone: number;
   quetesTotal: number;
   totalXp: number;
+  miniBosses: MiniBossInfo[];
 }
 
 export interface DrillItem {
@@ -104,6 +119,7 @@ export interface ProgressionState {
   xpJour: number;
   derniers: XpGainItem[];
   boss: BossInfo;
+  activeMiniBoss: MiniBossInfo | null;
   quetes: QuestItem[];
   semaines: WeekSummary[];
   butin: {
@@ -207,6 +223,10 @@ export function bossSpritePath(sprite: string): string {
     ogre: "/assets/boss-ogre.png",
     hydre: "/assets/boss-hydre.png",
     recruteur: "/assets/boss-recruteur.png",
+    "mini-bug": "/assets/mini-bug.png",
+    "mini-phantom": "/assets/mini-phantom.png",
+    "mini-imp": "/assets/mini-imp.png",
+    "mini-specter": "/assets/mini-specter.png",
   };
   return map[sprite] ?? "/assets/boss-cadenas.png";
 }

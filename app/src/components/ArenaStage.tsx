@@ -29,11 +29,20 @@ export function ArenaStage({ state, night, onToggleNight }: ArenaStageProps) {
   const [lunging, setLunging] = useState(false);
   const [bossHit, setBossHit] = useState(false);
   const [popKey, setPopKey] = useState(0);
+  const [viewMode, setViewMode] = useState<"mini" | "major">("mini");
+
+  const activeMini = state.activeMiniBoss;
+  const showingMini = Boolean(activeMini && viewMode === "mini");
+  const activeWeek = state.semaines[state.boss.n - 1];
 
   const tier = getHeroTier(state.niveau);
   const nextTier = getNextHeroTier(state.niveau);
   const xpPct = Math.min(100, Math.round((state.reste / state.palier) * 100));
-  const bossPct = Math.max(0, Math.min(100, state.boss.pv));
+  const targetName = showingMini && activeMini ? activeMini.nom : state.boss.nom;
+  const targetSprite = showingMini && activeMini ? activeMini.sprite : state.boss.sprite;
+  const targetHp = showingMini && activeMini ? activeMini.pv : state.boss.pv;
+  const targetDefeated = showingMini && activeMini ? activeMini.battu : state.boss.battu;
+  const bossPct = Math.max(0, Math.min(100, targetHp));
   const doneQuests = state.quetes.filter((q) => q.faite).length;
 
   const xpToNextTier = nextTier ? Math.max(0, xpForLevel(nextTier.minLevel) - state.total) : 0;
@@ -227,19 +236,21 @@ export function ArenaStage({ state, night, onToggleNight }: ArenaStageProps) {
             </button>
           </div>
 
-          {/* Boss Sprite */}
+          {/* Boss / Active Mini-Boss Sprite */}
           <button
             type="button"
             onClick={triggerPreviewStrike}
-            title={`Click ${state.boss.nom} to preview next quest hit`}
+            title={`Click ${targetName} to preview next quest hit`}
             className="group relative flex flex-col items-center focus:outline-none"
           >
-            {/* Ominous Boss Ground Glow */}
-            {!state.boss.battu && (
+            {/* Ominous Ground Glow */}
+            {!targetDefeated && (
               <div
                 className="hero-aura-ring pointer-events-none absolute bottom-7 h-28 w-32 rounded-full blur-md"
                 style={{
-                  background: "radial-gradient(circle, rgba(225, 29, 72, 0.35) 0%, transparent 72%)",
+                  background: showingMini
+                    ? "radial-gradient(circle, rgba(245, 158, 11, 0.42) 0%, transparent 72%)"
+                    : "radial-gradient(circle, rgba(225, 29, 72, 0.35) 0%, transparent 72%)",
                 }}
               />
             )}
@@ -272,74 +283,148 @@ export function ArenaStage({ state, night, onToggleNight }: ArenaStageProps) {
                   key={`pop-${popKey}`}
                   className="float-pop pointer-events-none absolute left-1/2 top-2 z-20 whitespace-nowrap font-pixel text-sm text-amber-300 drop-shadow-[0_3px_0_#2d1a0d]"
                 >
-                  {state.boss.battu ? "CLEARED!" : nextHitDmg}
+                  {targetDefeated ? "CLEARED!" : nextHitDmg}
                 </span>
               </>
             )}
 
             <img
-              src={bossSpritePath(state.boss.sprite)}
-              alt={state.boss.nom}
-              className={`pixelated sprite-breathe-boss relative z-10 h-40 w-40 sm:h-44 sm:w-44 object-contain drop-shadow-[0_6px_0_rgba(0,0,0,0.45)] select-none ${
-                state.boss.battu ? "opacity-35 grayscale" : ""
-              } ${bossHit ? "boss-recoil" : ""}`}
+              src={bossSpritePath(targetSprite)}
+              alt={targetName}
+              className={`pixelated sprite-breathe-boss relative z-10 object-contain drop-shadow-[0_6px_0_rgba(0,0,0,0.45)] select-none ${
+                showingMini ? "h-32 w-32 sm:h-36 sm:w-36" : "h-40 w-40 sm:h-44 sm:w-44"
+              } ${targetDefeated ? "opacity-35 grayscale" : ""} ${bossHit ? "boss-recoil" : ""}`}
             />
-            {state.boss.battu && (
+            {targetDefeated && (
               <span className="absolute top-12 z-20 -rotate-12 rounded border-2 border-amber-300 bg-[#2d1a0d] px-2.5 py-1 font-pixel text-[10px] text-amber-300 shadow-lg">
                 DEFEATED
               </span>
             )}
             <div className="shadow-boss -mt-3 h-4 w-28 rounded-full bg-black/55" />
-            <span className="mt-1.5 rounded border-2 border-[#4a2511] bg-[#2d1a0d]/90 px-2.5 py-0.5 font-retro text-[10px] font-bold uppercase tracking-wider text-rose-300">
-              {state.boss.nom}
+            <span
+              className={`mt-1.5 rounded border-2 border-[#4a2511] bg-[#2d1a0d]/90 px-2.5 py-0.5 font-retro text-[10px] font-bold uppercase tracking-wider ${
+                showingMini ? "text-amber-300" : "text-rose-300"
+              }`}
+            >
+              {showingMini ? `MINI-BOSS · ${targetName}` : targetName}
             </span>
           </button>
         </div>
 
-        {/* Right: Active Boss Stakes Card */}
+        {/* Right: Active Mini-Boss / Major Boss Stakes Card */}
         <div className={`${night ? "stardew-panel-dark" : "stardew-panel"} p-4 self-start`}>
+          {activeMini && (
+            <div className="mb-2.5 grid grid-cols-2 gap-1 rounded border-2 border-[#4a2511] bg-[#2d1a0d]/85 p-1">
+              <button
+                type="button"
+                onClick={() => setViewMode("mini")}
+                className={`rounded py-1 font-retro text-[10px] font-bold uppercase transition-colors ${
+                  showingMini ? "bg-amber-400 text-[#2d1a0d]" : "text-amber-200/80 hover:text-amber-100"
+                }`}
+              >
+                Mini-Boss
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("major")}
+                className={`rounded py-1 font-retro text-[10px] font-bold uppercase transition-colors ${
+                  !showingMini ? "bg-rose-600 text-white" : "text-amber-200/80 hover:text-amber-100"
+                }`}
+              >
+                Week {state.boss.n} Boss
+              </button>
+            </div>
+          )}
+
           <div className="flex items-start justify-between gap-2">
             <div>
-              <div className="font-pixel text-[12px] leading-snug">{state.boss.nom}</div>
-              <div className={`mt-1 font-retro text-[11px] font-bold uppercase ${night ? "text-rose-300" : "text-rose-800"}`}>
-                Week {state.boss.n} Boss
+              <div className="font-pixel text-[12px] leading-snug">{targetName}</div>
+              <div
+                className={`mt-1 font-retro text-[11px] font-bold uppercase ${
+                  showingMini
+                    ? night
+                      ? "text-amber-300"
+                      : "text-amber-800"
+                    : night
+                      ? "text-rose-300"
+                      : "text-rose-800"
+                }`}
+              >
+                {showingMini ? `Week ${state.boss.n} Mini-Boss` : `Week ${state.boss.n} Major Boss`}
               </div>
             </div>
             <span className="rounded border-2 border-[#4a2511] bg-rose-950 px-2 py-1 font-retro text-[10px] font-bold text-rose-200">
-              {fightLabel}
+              {showingMini && activeMini ? `+${activeMini.bonusXp} XP` : fightLabel}
             </span>
           </div>
 
           <div className="mt-3">
             <div className="flex justify-between font-mono text-xs font-bold">
-              <span>{state.boss.pv} / 100 HP</span>
+              <span>{targetHp} / 100 HP</span>
               <span className="opacity-75">
-                {doneQuests}/{state.quetes.length} quests
+                {showingMini && activeMini
+                  ? `${activeMini.quetesDone}/${activeMini.quetesTotal} quests`
+                  : `${doneQuests}/${state.quetes.length} quests`}
               </span>
             </div>
-            {/* Boss HP Bar with 20-HP Locked Exam Shield Zone */}
             <div className="pixel-bar-track relative mt-1.5 h-5 rounded-sm">
               <div
-                className="bar-sheen h-full bg-gradient-to-r from-red-800 via-red-600 to-rose-500 transition-all duration-700"
+                className={`bar-sheen h-full transition-all duration-700 ${
+                  showingMini
+                    ? "bg-gradient-to-r from-amber-700 via-orange-500 to-amber-400"
+                    : "bg-gradient-to-r from-red-800 via-red-600 to-rose-500"
+                }`}
                 style={{ width: `${bossPct}%` }}
               />
-              {/* 20% Shield Marker */}
-              <div
-                title="Final 20 HP can only be broken by passing the Day 7 Mock Interview / Live Demo"
-                className="absolute inset-y-0 left-0 w-[20%] border-r-2 border-amber-300/90 bg-amber-400/15 pointer-events-none"
-              />
+              {!showingMini && (
+                <div
+                  title="Final 20 HP can only be broken by passing the Day 7 Mock Interview / Live Demo"
+                  className="absolute inset-y-0 left-0 w-[20%] border-r-2 border-amber-300/90 bg-amber-400/15 pointer-events-none"
+                />
+              )}
             </div>
           </div>
 
-          <div className={`mt-3 flex items-start gap-2 rounded p-2.5 text-xs ${night ? "stardew-inset-dark" : "stardew-inset"}`}>
-            <Shield className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
-            <div>
-              <div className="font-bold">Final 20 HP Shield</div>
-              <div className="text-[11px] opacity-80">
-                Quests deal up to 80 HP. Pass the closed-book Mock Interview (≥ 5/7) to finish the boss &amp; unlock your weekly reward.
+          {/* Week Chapter Gate Progress (Mini-Boss 1 -> Mini-Boss 2 -> Major Boss) */}
+          {activeWeek && activeWeek.miniBosses.length > 0 && (
+            <div className={`mt-3 rounded p-2.5 text-xs ${night ? "stardew-inset-dark" : "stardew-inset"}`}>
+              <div className="flex items-center justify-between font-retro text-[10px] font-bold uppercase opacity-80">
+                <span>Week {state.boss.n} Gate Path</span>
+                <Shield className="h-3.5 w-3.5 text-amber-500" />
+              </div>
+              <div className="mt-1.5 flex items-center gap-1.5 text-[10px] font-retro font-bold">
+                {activeWeek.miniBosses.map((mb) => (
+                  <span
+                    key={mb.id}
+                    className={`flex-1 truncate rounded px-1.5 py-1 text-center ${
+                      mb.battu
+                        ? "bg-emerald-700 text-emerald-50"
+                        : mb.active
+                          ? "bg-amber-500 text-[#2d1a0d]"
+                          : "bg-black/20 opacity-60"
+                    }`}
+                    title={mb.nom}
+                  >
+                    {mb.battu ? "✓ " : mb.locked ? "🔒 " : "⚔ "}
+                    {mb.nom.replace(/^The\s+/i, "")}
+                  </span>
+                ))}
+                <span
+                  className={`flex-1 truncate rounded px-1.5 py-1 text-center ${
+                    state.boss.battu
+                      ? "bg-emerald-700 text-emerald-50"
+                      : !activeMini
+                        ? "bg-rose-700 text-white"
+                        : "bg-black/20 opacity-60"
+                  }`}
+                  title={state.boss.nom}
+                >
+                  {state.boss.battu ? "🏆 " : !activeMini ? "⚔ " : "🔒 "}
+                  Boss
+                </span>
               </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </section>

@@ -20,6 +20,10 @@
     {
       "boss": "The Code Reviewer",
       "sprite": "cadenas",
+      "miniBosses": [
+        { "id": "mb-1a", "nom": "The Glitch Beetle", "sprite": "mini-bug", "bonusXp": 80, "quetes": ["w1-bugs", "w1-java-drill"] },
+        { "id": "mb-1b", "nom": "The Search Phantom", "sprite": "mini-phantom", "bonusXp": 80, "quetes": ["w1-cv-defense", "w1-search", "w1-sql-core"] }
+      ],
       "quetes": [
         { "id": "w1-bugs", "texte": "Fix the 3 real OptiCare bugs (edit return, live delete filter, @AppTx on savePatient)", "domaine": "Angular", "xp": 150 },
         { "id": "w1-java-drill", "texte": "Java muscle memory (zero AI): countNames HashMap, equals/hashCode, Optional.orElseThrow", "domaine": "Spring Boot", "xp": 130 },
@@ -31,6 +35,10 @@
     {
       "boss": "The Data Ogre",
       "sprite": "ogre",
+      "miniBosses": [
+        { "id": "mb-2a", "nom": "The Key Imp", "sprite": "mini-imp", "bonusXp": 80, "quetes": ["w2-detail-email", "w2-relations"] },
+        { "id": "mb-2b", "nom": "The Double-Book Beetle", "sprite": "mini-bug", "bonusXp": 80, "quetes": ["w2-booking-api", "w2-today-ui"] }
+      ],
       "quetes": [
         { "id": "w2-detail-email", "texte": "Patient detail /patients/:id + @Past validation + add email field zero-AI (<45m)", "domaine": "Angular", "xp": 150 },
         { "id": "w2-relations", "texte": "Practitioner & Appointment entities with @ManyToOne FKs verified in Postgres", "domaine": "JPA / SQL", "xp": 150 },
@@ -41,6 +49,10 @@
     {
       "boss": "The Security Hydra",
       "sprite": "hydre",
+      "miniBosses": [
+        { "id": "mb-3a", "nom": "The Cipher Specter", "sprite": "mini-specter", "bonusXp": 80, "quetes": ["w3-jwt-back", "w3-jwt-front"] },
+        { "id": "mb-3b", "nom": "The Mock Phantom", "sprite": "mini-phantom", "bonusXp": 80, "quetes": ["w3-mockito", "w3-error-advice"] }
+      ],
       "quetes": [
         { "id": "w3-jwt-back", "texte": "Spring Security + JWT login + BCrypt hashing (explain 401 vs 403 & JWT signature cold)", "domaine": "Security", "xp": 180 },
         { "id": "w3-jwt-front", "texte": "Angular HttpInterceptor + RouteGuard + ADMIN vs ORTHOPTIST 403", "domaine": "Security", "xp": 160 },
@@ -51,6 +63,10 @@
     {
       "boss": "The Hiring Manager",
       "sprite": "recruteur",
+      "miniBosses": [
+        { "id": "mb-4a", "nom": "The Pipeline Imp", "sprite": "mini-imp", "bonusXp": 80, "quetes": ["w4-docker", "w4-ci"] },
+        { "id": "mb-4b", "nom": "The Whiteboard Specter", "sprite": "mini-specter", "bonusXp": 80, "quetes": ["w4-market-edge", "w4-demo-pitch"] }
+      ],
       "quetes": [
         { "id": "w4-docker", "texte": "Dockerize OptiCare (Postgres + Spring Boot + Angular via docker-compose)", "domaine": "Testing / DevOps", "xp": 170 },
         { "id": "w4-ci", "texte": "GitHub Actions CI running mvn test + Angular build on every push", "domaine": "Testing / DevOps", "xp": 140 },

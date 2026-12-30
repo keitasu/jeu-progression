@@ -1,4 +1,4 @@
-import { CheckCircle2, ClipboardCheck, Lock, Skull, Swords, Trophy } from "lucide-react";
+import { ChevronRight, CheckCircle2, ClipboardCheck, Lock, Skull, Swords, Trophy } from "lucide-react";
 import { bossSpritePath, type ProgressionState } from "../types";
 import { PixelFrame } from "./PixelFrame";
 
@@ -10,83 +10,190 @@ interface BossRoadmapTabProps {
 export function BossRoadmapTab({ state, night }: BossRoadmapTabProps) {
   return (
     <div className="space-y-5">
-      {/* 4-Week Boss Campaign Trail */}
+      {/* 4-Week Dungeon Campaign with Mini-Boss Ghost Unlock Chains */}
       <PixelFrame night={night}>
         <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#b88a4a]/60 pb-3">
           <div className="flex items-center gap-2">
             <Skull className="h-5 w-5 text-rose-600" />
-            <h2 className="font-pixel text-[13px]">4-Week Boss Campaign</h2>
+            <h2 className="font-pixel text-[13px]">4-Week Dungeon Campaign &amp; Mini-Bosses</h2>
           </div>
           <span className="font-retro text-xs opacity-80">
-            Every boss represents a real closed-book review, exam, or mock interview
+            Crush 2 fast Mini-Bosses per week (+80 XP each) to weaken &amp; unlock the Major Boss!
           </span>
         </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="mt-4 space-y-4">
           {state.semaines.map((w) => (
             <div
               key={w.n}
-              className={`relative flex flex-col items-center rounded p-4 text-center ${
-                night ? "stardew-inset-dark" : "stardew-inset"
-              } ${w.active ? "ring-2 ring-rose-500" : ""}`}
+              className={`rounded p-4 ${night ? "stardew-inset-dark" : "stardew-inset"} ${
+                w.active ? "ring-2 ring-amber-400" : ""
+              }`}
             >
-              <div className="flex w-full items-center justify-between font-retro text-[10px] font-bold">
-                <span>WEEK {w.n}</span>
-                {w.battu ? (
-                  <span className="inline-flex items-center gap-1 rounded bg-emerald-700 px-2 py-0.5 text-emerald-50">
-                    <Trophy className="h-3 w-3" /> DEFEATED
+              {/* Week Header */}
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="rounded border-2 border-[#4a2511] bg-[#2d1a0d] px-2.5 py-0.5 font-pixel text-[10px] text-amber-300">
+                    CHAPTER {w.n}
                   </span>
-                ) : w.active ? (
-                  <span className="inline-flex items-center gap-1 rounded bg-rose-700 px-2 py-0.5 text-rose-50">
-                    <Swords className="h-3 w-3" /> ACTIVE
+                  <span className="font-retro text-xs font-bold uppercase">
+                    {w.boss}
                   </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1 opacity-70">
-                    <Lock className="h-3 w-3" /> LOCKED
-                  </span>
-                )}
+                  {w.active && (
+                    <span className="rounded bg-amber-500 px-2 py-0.5 font-retro text-[10px] font-bold text-[#2d1a0d]">
+                      CURRENT CHAPTER
+                    </span>
+                  )}
+                  {w.battu && (
+                    <span className="inline-flex items-center gap-1 rounded bg-emerald-700 px-2 py-0.5 font-retro text-[10px] font-bold text-emerald-50">
+                      <Trophy className="h-3 w-3" /> CLEARED
+                    </span>
+                  )}
+                  {w.locked && (
+                    <span className="inline-flex items-center gap-1 font-retro text-[10px] font-bold opacity-65">
+                      <Lock className="h-3 w-3" /> LOCKED
+                    </span>
+                  )}
+                </div>
+                <div className="font-mono text-xs opacity-80">
+                  Target: {w.combat} · Bounty: <strong className="text-amber-600 dark:text-amber-300">+{w.totalXp} XP</strong>
+                </div>
               </div>
 
-              <div className="relative my-3 flex h-36 w-36 items-center justify-center">
-                <img
-                  src={bossSpritePath(w.sprite)}
-                  alt={w.boss}
-                  className={`pixelated h-36 w-36 object-contain ${
-                    w.locked
-                      ? "brightness-0 opacity-60 contrast-150"
-                      : w.battu
-                        ? "opacity-45 grayscale"
-                        : "drop-shadow-[0_6px_0_rgba(0,0,0,0.4)]"
-                  }`}
-                />
-                {w.battu && (
-                  <span className="absolute -rotate-12 rounded border-2 border-amber-300 bg-[#2d1a0d] px-2 py-0.5 font-pixel text-[9px] text-amber-300">
-                    CLEARED
-                  </span>
-                )}
-              </div>
+              {/* Dungeon Path: Mini-Boss 1 -> Mini-Boss 2 -> Major Boss */}
+              <div className="grid grid-cols-1 items-stretch gap-3 md:grid-cols-[1fr_auto_1fr_auto_1.2fr]">
+                {w.miniBosses.map((mb) => (
+                  <div key={mb.id} className="contents">
+                    <div
+                      className={`relative flex flex-col items-center justify-between rounded border-2 p-3 text-center ${
+                        mb.active
+                          ? "border-amber-500 bg-amber-500/10"
+                          : mb.battu
+                            ? "border-emerald-700/60 bg-emerald-900/10"
+                            : "border-[#8b5426]/40 bg-black/10"
+                      }`}
+                    >
+                      <div className="flex w-full items-center justify-between font-retro text-[9px] font-bold">
+                        <span>MINI-BOSS</span>
+                        {mb.battu ? (
+                          <span className="text-emerald-600 dark:text-emerald-400">✓ DEFEATED</span>
+                        ) : mb.active ? (
+                          <span className="inline-flex items-center gap-0.5 text-amber-600 dark:text-amber-300">
+                            <Swords className="h-2.5 w-2.5" /> ACTIVE
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-0.5 opacity-65">
+                            <Lock className="h-2.5 w-2.5" /> GHOST
+                          </span>
+                        )}
+                      </div>
 
-              <div className="font-pixel text-[11px] leading-snug">{w.boss}</div>
-              <div className="mt-1 font-mono text-[11px] opacity-75">
-                {w.quetesDone}/{w.quetesTotal} quests · {w.pv}/100 HP
-              </div>
+                      <div className="relative my-2 flex h-24 w-24 items-center justify-center">
+                        <img
+                          src={bossSpritePath(mb.sprite)}
+                          alt={mb.nom}
+                          className={`pixelated h-24 w-24 object-contain ${
+                            mb.locked
+                              ? "brightness-0 opacity-55 contrast-150"
+                              : mb.battu
+                                ? "opacity-45 grayscale"
+                                : "drop-shadow-[0_4px_0_rgba(0,0,0,0.35)]"
+                          }`}
+                        />
+                        {mb.battu && (
+                          <span className="absolute -rotate-12 rounded border border-amber-300 bg-[#2d1a0d] px-1.5 py-0.5 font-pixel text-[8px] text-amber-300">
+                            KO
+                          </span>
+                        )}
+                      </div>
 
-              <div className="pixel-bar-track mt-2 h-3 w-full rounded-sm">
+                      <div className="w-full">
+                        <div className="font-pixel text-[10px] leading-snug">{mb.nom}</div>
+                        <div className="mt-1 font-mono text-[10px] opacity-75">
+                          {mb.quetesDone}/{mb.quetesTotal} quests · +{mb.bonusXp} XP
+                        </div>
+                        <div className="pixel-bar-track mt-1.5 h-2.5 w-full rounded-sm">
+                          <div
+                            className={`h-full ${
+                              mb.battu
+                                ? "bg-emerald-500"
+                                : mb.active
+                                  ? "bg-gradient-to-r from-amber-600 to-yellow-400"
+                                  : "bg-stone-500"
+                            }`}
+                            style={{ width: `${mb.battu ? 100 : mb.pv}%` }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="hidden md:flex items-center justify-center opacity-60">
+                      <ChevronRight className="h-5 w-5" />
+                    </div>
+                  </div>
+                ))}
+
+                {/* Major Boss Card */}
                 <div
-                  className={`h-full ${
-                    w.battu
-                      ? "bg-emerald-500"
-                      : w.active
-                        ? "bg-gradient-to-r from-red-800 to-rose-500"
-                        : "bg-stone-500"
+                  className={`relative flex flex-col items-center justify-between rounded border-2 p-3 text-center ${
+                    w.active && !w.battu
+                      ? "border-rose-600 bg-rose-500/10"
+                      : w.battu
+                        ? "border-emerald-700/70 bg-emerald-900/10"
+                        : "border-[#8b5426]/40 bg-black/15"
                   }`}
-                  style={{ width: `${w.battu ? 100 : w.pv}%` }}
-                />
-              </div>
+                >
+                  <div className="flex w-full items-center justify-between font-retro text-[9px] font-bold">
+                    <span>MAJOR BOSS</span>
+                    {w.battu ? (
+                      <span className="text-emerald-600 dark:text-emerald-400">🏆 CLEARED</span>
+                    ) : w.active ? (
+                      <span className="text-rose-600 dark:text-rose-400">⚔ WEEK {w.n}</span>
+                    ) : (
+                      <span className="inline-flex items-center gap-0.5 opacity-65">
+                        <Lock className="h-2.5 w-2.5" /> GHOST
+                      </span>
+                    )}
+                  </div>
 
-              <div className="mt-2.5 flex w-full items-center justify-between text-[11px] font-mono opacity-80">
-                <span>Fight: {w.combat}</span>
-                <span className="font-bold text-amber-600 dark:text-amber-300">+{w.totalXp} XP</span>
+                  <div className="relative my-2 flex h-28 w-28 items-center justify-center">
+                    <img
+                      src={bossSpritePath(w.sprite)}
+                      alt={w.boss}
+                      className={`pixelated h-28 w-28 object-contain ${
+                        w.locked
+                          ? "brightness-0 opacity-55 contrast-150"
+                          : w.battu
+                            ? "opacity-45 grayscale"
+                            : "drop-shadow-[0_5px_0_rgba(0,0,0,0.4)]"
+                      }`}
+                    />
+                    {w.battu && (
+                      <span className="absolute -rotate-12 rounded border-2 border-amber-300 bg-[#2d1a0d] px-2 py-0.5 font-pixel text-[8px] text-amber-300">
+                        DEFEATED
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="w-full">
+                    <div className="font-pixel text-[10px] leading-snug">{w.boss}</div>
+                    <div className="mt-1 font-mono text-[10px] opacity-75">
+                      {w.pv}/100 HP · Final 20 HP = Mock Interview
+                    </div>
+                    <div className="pixel-bar-track mt-1.5 h-2.5 w-full rounded-sm">
+                      <div
+                        className={`h-full ${
+                          w.battu
+                            ? "bg-emerald-500"
+                            : w.active
+                              ? "bg-gradient-to-r from-red-800 to-rose-500"
+                              : "bg-stone-500"
+                        }`}
+                        style={{ width: `${w.battu ? 100 : w.pv}%` }}
+                      />
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           ))}

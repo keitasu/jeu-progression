@@ -133,6 +133,27 @@ export function calculer(plan, journal, commits, aujourdhui, apps = [], drills =
     });
   }
 
+  // Auto-XP from defeated Mini-Bosses (automatically unlocked when all their linked quests are cleared!)
+  for (const s of plan.semaines) {
+    for (const mb of s.miniBosses ?? []) {
+      const req = mb.quetes ?? [];
+      if (req.length > 0 && req.every((qid) => vus.has(qid))) {
+        const lastDate = gains
+          .filter((g) => g.type === "quete" && req.includes(g.quete))
+          .map((g) => g.date)
+          .sort()
+          .at(-1) ?? aujourdhui;
+        gains.push({
+          date: lastDate,
+          type: "miniboss",
+          domaine: "Career / Pitch" in plan.depart ? "Career / Pitch" : "General",
+          texte: `Mini-Boss defeated: ${mb.nom}`,
+          xp: mb.bonusXp ?? 80,
+        });
+      }
+    }
+  }
+
   gains.sort((a, b) => a.date.localeCompare(b.date));
 
   const total = gains.reduce((s, g) => s + g.xp, 0);
@@ -169,26 +190,54 @@ export function calculer(plan, journal, commits, aujourdhui, apps = [], drills =
   const combat = new Date(Date.parse(plan.debut) + (n * 7 - 1) * 864e5).toISOString().slice(0, 10);
   const bossPv = battu(n) ? 0 : liste.length ? 100 - Math.round((80 * faites) / liste.length) : 100;
 
-  // Full 4-week roadmap metadata for Boss Roadmap tab
+  // Full 4-week roadmap metadata (including Mini-Boss unlock chain per week)
   const semaines = plan.semaines.map((s, idx) => {
     const num = idx + 1;
     const done = s.quetes.filter((q) => vus.has(q.id)).length;
     const totalQ = s.quetes.length;
     const bossCombat = new Date(Date.parse(plan.debut) + (num * 7 - 1) * 864e5).toISOString().slice(0, 10);
+    const weekActive = num === n;
+    const weekLocked = num > n;
+    let foundActiveMini = false;
+    const miniBosses = (s.miniBosses ?? []).map((mb) => {
+      const req = mb.quetes ?? [];
+      const mbDone = req.filter((qid) => vus.has(qid)).length;
+      const mbDefeated = req.length > 0 && mbDone === req.length;
+      const mbActive = weekActive && !mbDefeated && !foundActiveMini;
+      if (mbActive) foundActiveMini = true;
+      const mbLocked = weekLocked || (!mbDefeated && !mbActive);
+      return {
+        id: mb.id,
+        nom: mb.nom,
+        sprite: mb.sprite,
+        bonusXp: mb.bonusXp ?? 80,
+        quetes: req,
+        quetesDone: mbDone,
+        quetesTotal: req.length,
+        pv: mbDefeated ? 0 : req.length ? 100 - Math.round((100 * mbDone) / req.length) : 100,
+        battu: mbDefeated,
+        active: mbActive,
+        locked: mbLocked,
+      };
+    });
+    const miniBonusTotal = miniBosses.reduce((acc, m) => acc + m.bonusXp, 0);
     return {
       n: num,
       boss: s.boss,
       sprite: s.sprite,
       battu: battu(num),
-      active: num === n,
-      locked: num > n,
+      active: weekActive,
+      locked: weekLocked,
       combat: bossCombat,
       pv: battu(num) ? 0 : totalQ ? 100 - Math.round((80 * done) / totalQ) : 100,
       quetesDone: done,
       quetesTotal: totalQ,
-      totalXp: s.quetes.reduce((acc, q) => acc + q.xp, 0) + XP.boss,
+      totalXp: s.quetes.reduce((acc, q) => acc + q.xp, 0) + miniBonusTotal + XP.boss,
+      miniBosses,
     };
   });
+
+  const activeMiniBoss = semaines[n - 1]?.miniBosses.find((m) => m.active) ?? null;
 
   // Spaced-repetition summary from drills.json
   const allDrills = drills
@@ -282,6 +331,7 @@ export function calculer(plan, journal, commits, aujourdhui, apps = [], drills =
     xpJour: gains.filter((g) => g.date === aujourdhui).reduce((s, g) => s + g.xp, 0),
     derniers: gains.slice(-8).reverse(),
     boss: { n, nom: sem.boss, sprite: sem.sprite, battu: battu(n), combat, pv: bossPv },
+    activeMiniBoss,
     quetes: liste,
     semaines,
     butin: {
@@ -421,6 +471,28 @@ function tester() {
   assert.deepEqual([b.boss.n, b.butin.semaine, b.butin.final], [2, true, false]);
   assert.equal(b.semaines[0].battu, true);
   assert.equal(b.semaines[1].active, true);
+
+  // Mini-Boss unlocks & auto-awards bonus XP when its linked quests are completed
+  const mbPlan = {
+    ...plan,
+    semaines: [
+      {
+        ...semaine(1),
+        miniBosses: [
+          { id: "m1", nom: "Bug", sprite: "mini-bug", bonusXp: 80, quetes: ["s1-jwt"] },
+          { id: "m2", nom: "Ghost", sprite: "mini-phantom", bonusXp: 80, quetes: ["s1-1"] },
+        ],
+      },
+      semaine(2),
+    ],
+  };
+  const mbStart = calculer(mbPlan, [], [], "2026-12-28");
+  assert.equal(mbStart.activeMiniBoss.id, "m1");
+  assert.equal(mbStart.semaines[0].miniBosses[1].locked, true);
+  const mbAfter = calculer(mbPlan, [j("2026-12-29", "quete", { quete: "s1-jwt" })], [], "2026-12-29");
+  assert.equal(mbAfter.semaines[0].miniBosses[0].battu, true);
+  assert.equal(mbAfter.activeMiniBoss.id, "m2");
+  assert.equal(mbAfter.total, 150 + 80);
 
   // CSV parser handles quoted commas & filters only sent rows
   const csv = 'date,site,entreprise,poste,ville,lien,statut,raison\n2026-12-28,LinkedIn,"Acme, Inc.",Dev,Rabat,http://x,envoyée,"Sent, ok"\n2026-12-28,LinkedIn,Foo,PFE,Rabat,http://y,écartée,"Excluded"';
