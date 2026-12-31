@@ -86,8 +86,8 @@
       "boss": "The Data Ogre",
       "sprite": "ogre",
       "miniBosses": [
-        { "id": "mb-2a", "nom": "The Key Imp", "sprite": "mini-imp", "bonusXp": 80, "quetes": ["w2-detail-email", "w2-relations"] },
-        { "id": "mb-2b", "nom": "The Double-Book Beetle", "sprite": "mini-bug", "bonusXp": 80, "quetes": ["w2-booking-api", "w2-today-ui"] }
+        { "id": "mb-2a", "nom": "The Key Imp", "sprite": "mini-key-imp", "bonusXp": 80, "quetes": ["w2-detail-email", "w2-relations"] },
+        { "id": "mb-2b", "nom": "The Double-Book Mimic", "sprite": "mini-clock-mimic", "bonusXp": 80, "quetes": ["w2-booking-api", "w2-today-ui"] }
       ],
       "quetes": [
         {
@@ -140,8 +140,8 @@
       "boss": "The Security Hydra",
       "sprite": "hydre",
       "miniBosses": [
-        { "id": "mb-3a", "nom": "The Cipher Specter", "sprite": "mini-specter", "bonusXp": 80, "quetes": ["w3-jwt-back", "w3-jwt-front"] },
-        { "id": "mb-3b", "nom": "The Mock Phantom", "sprite": "mini-phantom", "bonusXp": 80, "quetes": ["w3-mockito", "w3-error-advice"] }
+        { "id": "mb-3a", "nom": "The Cipher Specter", "sprite": "mini-cipher-specter", "bonusXp": 80, "quetes": ["w3-jwt-back", "w3-jwt-front"] },
+        { "id": "mb-3b", "nom": "The Mock Phantom", "sprite": "mini-mock-jester", "bonusXp": 80, "quetes": ["w3-mockito", "w3-error-advice"] }
       ],
       "quetes": [
         {
@@ -194,8 +194,8 @@
       "boss": "The Hiring Manager",
       "sprite": "recruteur",
       "miniBosses": [
-        { "id": "mb-4a", "nom": "The Pipeline Imp", "sprite": "mini-imp", "bonusXp": 80, "quetes": ["w4-docker", "w4-ci"] },
-        { "id": "mb-4b", "nom": "The Whiteboard Specter", "sprite": "mini-specter", "bonusXp": 80, "quetes": ["w4-market-edge", "w4-demo-pitch"] }
+        { "id": "mb-4a", "nom": "The Pipeline Imp", "sprite": "mini-pipeline-gremlin", "bonusXp": 80, "quetes": ["w4-docker", "w4-ci"] },
+        { "id": "mb-4b", "nom": "The Whiteboard Specter", "sprite": "mini-whiteboard-owl", "bonusXp": 80, "quetes": ["w4-market-edge", "w4-demo-pitch"] }
       ],
       "quetes": [
         {

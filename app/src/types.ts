@@ -269,6 +269,12 @@ export function bossSpritePath(sprite: string): string {
     "mini-phantom": "/assets/mini-phantom.png",
     "mini-imp": "/assets/mini-imp.png",
     "mini-specter": "/assets/mini-specter.png",
+    "mini-key-imp": "/assets/mini-key-imp.png",
+    "mini-clock-mimic": "/assets/mini-clock-mimic.png",
+    "mini-cipher-specter": "/assets/mini-cipher-specter.png",
+    "mini-mock-jester": "/assets/mini-mock-jester.png",
+    "mini-pipeline-gremlin": "/assets/mini-pipeline-gremlin.png",
+    "mini-whiteboard-owl": "/assets/mini-whiteboard-owl.png",
   };
   return map[sprite] ?? "/assets/boss-cadenas.png";
 }
